@@ -6,7 +6,7 @@
 <title>45/space</title>
 <meta name="claude:search" content="An IB study manager called 45/space in a black, white and grey paper collage style. Today shows a typed to-do slip, the next deadline and calendar events; Plan is a week board of do dates; Deadlines lists what is due; Subjects, Core and Library hold coursework and saved materials; a stopwatch on each task feeds an Hours page of study time by subject. It syncs tasks with Notion and Google Calendar, like a student planner or bullet journal.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Homemade+Apple&family=Inter:wght@200;300;400;500&family=Courier+Prime&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Homemade+Apple&family=Inter:wght@200;300;400;500&family=Courier+Prime&family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: quiet, personal, editorial; a scrapbook planner that lowers stress.
    IDEA: a study desk collage: a typed to-do slip, a polaroid of the date, a framed note with the next deadline.
@@ -46,31 +46,47 @@ input[type=search]::-webkit-search-cancel-button{filter:grayscale(1)}
 .paper{background:var(--card);border:1px solid var(--line);box-shadow:0 10px 26px rgba(0,0,0,.05);padding:18px}
 .empty{padding:30px 16px;text-align:center;color:var(--mut);font:14px var(--mono)}
 /* today collage */
-.clock{position:absolute;top:0;left:60%;text-align:center;color:var(--mut)}
-.clock svg{width:56px;height:56px;display:block;margin:0 auto 6px}.clock span{font:10px Inter;letter-spacing:.2em}
-.collage{position:relative;min-height:720px}
-.c{position:absolute;box-shadow:0 12px 26px rgba(0,0,0,.08)}
+.stampd{position:absolute;top:10px;left:55%;z-index:4;color:var(--ink);text-align:center;padding:8px 16px 7px;border:2px solid currentColor;border-radius:12px;outline:1px solid currentColor;outline-offset:3px;transform:rotate(-7deg);opacity:.86;filter:url(#rough);font-family:var(--tw);line-height:1}
+.stampd small{display:block;font-size:11px;letter-spacing:.24em}.stampd b{display:block;font-weight:400;font-size:38px;margin:4px 0 3px;letter-spacing:.02em}
+.stampd .colon{animation:blink 2s steps(1) infinite}
+@keyframes blink{50%{opacity:.15}}
+.collage{position:relative;min-height:720px;padding:120px 0 130px;--px:0;--py:0}
+.c{position:absolute;box-shadow:0 12px 26px rgba(0,0,0,.08);transition:scale .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s;translate:calc(var(--px)*var(--d,6)*1px) calc(var(--py)*var(--d,6)*1px)}
+.c:hover{scale:1.03;box-shadow:0 22px 44px rgba(0,0,0,.14);z-index:5}
+.fall{animation:drop .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*90ms)}
+@keyframes drop{from{opacity:0;translate:0 -28px}}
+.pol.fall{animation:drop .8s cubic-bezier(.2,.8,.2,1) both,sway 7s ease-in-out 1s infinite;animation-delay:180ms,1s}
+.view.on{animation:viewIn .4s ease-out both}
+@keyframes viewIn{from{opacity:0;translate:0 10px}}
+@keyframes breathe{0%{transform:scale(1) translate(0,0)}100%{transform:scale(1.16) translate(5%,-4%)}}
+@keyframes sway{0%,100%{rotate:0deg}50%{rotate:1.2deg}}
+.cb.on::after{animation:pop .25s ease-out}
+@keyframes pop{from{scale:.3;opacity:0}}
 .tape{position:absolute;width:74px;height:22px;background:rgba(214,211,202,.72);top:-11px;left:calc(50% - 37px);transform:rotate(-5deg);z-index:2}
 .ht{background:#e8e7e2;overflow:hidden;margin:0}
 .ht::before,.ht::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,#161616 1.05px,transparent 1.5px) 0 0/5px 5px}
 .ht1{left:0;top:8%;width:200px;height:240px;transform:rotate(-4deg)}
-.ht1::before{-webkit-mask:radial-gradient(circle at 48% 36%,#000 0 26%,rgba(0,0,0,.55) 34%,transparent 46%);mask:radial-gradient(circle at 48% 36%,#000 0 26%,rgba(0,0,0,.55) 34%,transparent 46%)}
+.ht1::before{animation:breathe 9s ease-in-out infinite alternate;-webkit-mask:radial-gradient(circle at 48% 36%,#000 0 26%,rgba(0,0,0,.55) 34%,transparent 46%);mask:radial-gradient(circle at 48% 36%,#000 0 26%,rgba(0,0,0,.55) 34%,transparent 46%)}
 .ht1::after{-webkit-mask:linear-gradient(transparent 66%,rgba(0,0,0,.5) 74%,#000 92%);mask:linear-gradient(transparent 66%,rgba(0,0,0,.5) 74%,#000 92%)}
-.pol{right:5%;top:2%;width:170px;background:#fff;padding:12px 12px 40px;transform:rotate(5deg);color:#141414}
-.pol div{background:#ecebe6;aspect-ratio:1;display:grid;place-items:center;font:200 44px/1 Inter;letter-spacing:-.02em}
-.pol span{position:absolute;left:0;right:0;bottom:12px;text-align:center;font:15px var(--tw);color:#333}
+.pol{right:5%;top:2%;width:178px;background:#fff;padding:12px 12px 46px;transform:rotate(5deg);color:#141414;--d:10;animation:sway 7s ease-in-out infinite}
+.pol .ph{position:relative;aspect-ratio:1;overflow:hidden;background:radial-gradient(120% 90% at 30% 20%,#3a3a38,#121212 70%);color:#f4f3ef}
+.pol .ph::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.22) .8px,transparent 1.2px) 0 0/4px 4px;-webkit-mask:linear-gradient(160deg,transparent 30%,#000 90%);mask:linear-gradient(160deg,transparent 30%,#000 90%)}
+.pol .mo{position:absolute;left:11px;top:10px;font:11px var(--mono);letter-spacing:.28em}
+.pol .yr{position:absolute;right:11px;bottom:9px;font:11px var(--mono);letter-spacing:.2em;opacity:.7}
+.pol .dd{position:absolute;inset:0;display:grid;place-items:center;font:400 84px/1 var(--tw);letter-spacing:-.02em;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+.pol .cap{position:absolute;left:0;right:0;bottom:10px;text-align:center;font:18px/1.2 "Homemade Apple",cursive;color:#2a2a2a}
 .note{right:0;top:58%;background:#141414;padding:10px;transform:rotate(-2deg);cursor:pointer;border:0;font:inherit;text-align:center}
 .note div{background:#fff;color:#141414;padding:12px 16px;font:12px/1.6 var(--mono);width:230px}
 .note b{font:400 15px/1.3 var(--tw);display:block;margin:3px 0}
 .cal{left:0;top:60%;width:240px;background:#fff;color:#141414;padding:16px 16px 12px;transform:rotate(-1.5deg)}
 .cal ol{margin:8px 0 0;padding:0;list-style:none;font:13px/1.5 var(--mono)}.cal li{border-top:1px solid #eceae4;padding:5px 0;display:flex;gap:8px}.cal li span{color:#8b8a86;flex:none;width:44px}
 .script{position:absolute;right:8%;bottom:0;font:clamp(28px,3vw,40px)/1.2 "Homemade Apple",cursive;transform:rotate(-5deg)}
-.slip{position:absolute;left:45%;top:15%;transform:translateX(-50%);width:min(520px,100%);z-index:3;background:#fff;color:#141414;border:1px solid #eceae4;padding:24px 26px 18px;box-shadow:0 30px 60px rgba(0,0,0,.12)}
+.slip{position:relative;margin-left:max(0px,calc(45% - 260px));width:min(520px,100%);z-index:3;background:#fff;color:#141414;border:1px solid #eceae4;padding:24px 26px 18px;box-shadow:0 30px 60px rgba(0,0,0,.12)}
 .slip h1{font:400 clamp(30px,3.6vw,42px)/1.1 var(--tw);margin:0 0 4px;text-align:center}
 .slip h1 span{color:#9a9994;font-size:.7em;vertical-align:.25em;margin:0 .25em}
 .slip .sub{font:12px/1.6 var(--mono);color:#77766f;text-align:center;margin:0 0 12px}
 .quick{display:flex;gap:8px;margin-top:10px}.quick input{border:0;border-bottom:1px solid #141414;border-radius:0;background:transparent;color:#141414;font:15px var(--mono);padding:8px 2px;min-height:40px}
-.weekstrip{position:absolute;left:30%;right:30%;bottom:12%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;cursor:pointer;background:none;border:0;padding:0}
+.weekstrip{position:relative;width:min(380px,100%);margin:34px 0 0 max(0px,calc(45% - 190px));display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;cursor:pointer;background:none;border:0;padding:0}
 .weekstrip div{border-top:1px solid var(--ink);padding-top:5px;text-align:center;font:11px var(--mono)}.weekstrip b{display:block;font:300 20px Inter}.weekstrip .now b{font-weight:500;text-decoration:underline}
 /* tasks */
 .tk{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:start;padding:9px 0;border-top:1px solid var(--line)}
@@ -79,7 +95,7 @@ input[type=search]::-webkit-search-cancel-button{filter:grayscale(1)}
 .cb{width:18px;height:18px;border:1.5px solid currentColor;background:transparent;margin-top:3px;cursor:pointer;padding:0;display:grid;place-items:center;border-radius:0}
 .cb.on{background:currentColor}.cb.on::after{content:"";width:8px;height:4px;border:solid var(--paper);border-width:0 0 1.5px 1.5px;transform:rotate(-45deg) translate(1px,-1px)}
 .slip .cb.on::after{border-color:#fff}
-.tk .tt{cursor:pointer}.tk .tt b{font-weight:400}.tk.done .tt b{text-decoration:line-through;color:var(--mut)}
+.tk .tt{cursor:pointer}.tk .tt b{font:400 15.5px/1.4 'Open Sans',Inter,sans-serif;letter-spacing:-.005em}.ms span,.sess>span:nth-child(2){font-family:'Open Sans',Inter,sans-serif}.chip{font-family:'Open Sans',Inter,sans-serif}.chip i{font-family:var(--mono)}.tk.done .tt b{text-decoration:line-through;color:var(--mut)}
 .tk small{display:block;font:12px var(--mono);color:var(--mut)}
 .tg{font:11px var(--mono);background:var(--soft);padding:2px 7px;white-space:nowrap}
 .slip .tg{background:#efeee9}
@@ -202,14 +218,15 @@ input[type=search]::-webkit-search-cancel-button{filter:grayscale(1)}
 #iconView .sq{container-type:inline-size}
 #iconView p{font:13px var(--mono);text-align:center;opacity:.5;margin:24px 16px}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
-@media(max-width:1100px){.cal{display:none}.weekstrip{left:0;right:0}}
+@media(max-width:1100px){.cal{display:none}}
+@media(prefers-reduced-motion:reduce){.fall,.view.on,.pol,.ht1::before,.stampd .colon,.cb.on::after{animation:none!important}.c{transition:none;translate:none}}
 @media(max-width:860px){.hh{grid-template-columns:minmax(0,1fr)}
  .layout{grid-template-columns:minmax(0,1fr);padding-top:22px;gap:18px}
  .side{position:static;flex-direction:row;flex-wrap:wrap;gap:12px 18px;align-items:center}.side .brand{width:100%;margin:0}.side a.v{font-size:11px;letter-spacing:.18em}#sync{width:100%;margin:0}
- .collage{min-height:0;padding:190px 0 90px;display:flex;flex-direction:column}.slip{order:1}.note{order:2;align-self:flex-start}.weekstrip{order:3}.slip{position:relative;left:auto;top:auto;transform:none;margin:0 auto}
- .ht1{top:0;left:0;width:120px;height:140px}.pol{top:20px;right:6%;width:130px;padding:9px 9px 32px}.pol div{font-size:32px}.pol span{font-size:12px;bottom:9px}
- .note{position:relative;top:auto;bottom:auto;right:auto;left:4px;display:block;margin-top:30px}.note div{width:210px}.script{bottom:0;font-size:24px}.clock{display:none}
- .weekstrip{position:relative;left:auto;right:auto;bottom:auto;margin-top:24px;width:100%}
+ .collage{min-height:0;padding:190px 0 90px;display:flex;flex-direction:column}.slip{order:1}.note{order:2;align-self:flex-start}.weekstrip{order:3}.slip{position:relative;margin:0 auto}
+ .ht1{top:0;left:0;width:120px;height:140px}.pol{top:20px;right:6%;width:130px;padding:9px 9px 32px}.pol .dd{font-size:56px}.pol .cap{font-size:13px;bottom:8px}
+ .note{position:relative;top:auto;bottom:auto;right:auto;left:4px;display:block;margin-top:30px}.note div{width:210px}.script{bottom:0;font-size:24px}.stampd{top:70px;left:118px;right:auto;padding:5px 10px}.stampd b{font-size:24px}.c{translate:none}
+ .weekstrip{position:relative;margin:24px 0 0;width:100%}
  .board{grid-template-columns:repeat(7,minmax(150px,1fr));overflow-x:auto;padding-bottom:8px}
  .subs,.core,.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.it{grid-template-columns:minmax(0,1fr);gap:4px}.slip{padding:20px 16px}.steps .st{grid-template-columns:minmax(0,1fr) 130px 36px}}
@@ -234,19 +251,20 @@ input[type=search]::-webkit-search-cancel-button{filter:grayscale(1)}
   <section class="view" id="v-today">
    <div id="importBanner" class="banner hidden"><span>Bring in your unfinished tasks from Notion (IB1 Term 3 To-Do List).</span><button class="btn pri sm" id="importBtn">Import from Notion</button></div>
    <div class="collage">
-    <div class="clock" aria-hidden="true"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="28" fill="none" stroke="currentColor" stroke-width=".8" stroke-dasharray="1 5.2"/><line id="hH" x1="30" y1="30" x2="30" y2="17" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><line id="hM" x1="30" y1="30" x2="30" y2="9" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg><span id="date"></span></div>
-    <figure class="c ht ht1" aria-hidden="true"><span class="tape"></span></figure>
-    <div class="c pol"><span class="tape"></span><div id="polDay">…</div><span id="polDate"></span></div>
-    <button class="c note" id="nextNote" aria-label="Next deadline"><div><span class="mut">next deadline</span><b id="nextTitle">nothing due</b><span id="nextWhen"></span></div></button>
-    <div class="c cal"><span class="lbl" style="color:#141414">On your calendar</span><ol id="calList"><li>…</li></ol></div>
-    <div class="slip">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter></svg>
+    <div class="stampd fall" style="--i:5" aria-label="Time"><small id="stWeek">week</small><b id="stTime">00<span class="colon">:</span>00</b><small>45/space</small></div>
+    <figure class="c ht ht1 fall" style="--i:1;--d:4" aria-hidden="true"><span class="tape"></span></figure>
+    <div class="c pol fall" style="--i:2"><span class="tape"></span><div class="ph"><span class="mo" id="polMo"></span><span class="dd" id="polDay"></span><span class="yr" id="polYr"></span></div><span class="cap" id="polDate"></span></div>
+    <button class="c note fall" style="--i:4;--d:8" id="nextNote" aria-label="Next deadline"><div><span class="mut">next deadline</span><b id="nextTitle">nothing due</b><span id="nextWhen"></span></div></button>
+    <div class="c cal fall" style="--i:3;--d:5"><span class="lbl" style="color:#141414">On your calendar</span><ol id="calList"><li>…</li></ol></div>
+    <div class="slip fall" style="--i:0">
      <h1><span>*</span>today<span>*</span></h1>
      <p class="sub" id="todaySub">what you planned to do today</p>
      <div id="todayList"></div>
      <form class="quick" id="quick"><input id="quickIn" placeholder="add something for today" aria-label="Add a task for today"><button class="btn sm" style="color:#141414;border-color:#141414">Add</button></form>
     </div>
-    <button class="weekstrip" id="weekStrip" aria-label="Open plan"></button>
-    <div class="script" aria-hidden="true">45/space</div>
+    <button class="weekstrip fall" style="--i:6" id="weekStrip" aria-label="Open plan"></button>
+    <div class="script fall" style="--i:7" aria-hidden="true">45/space</div>
    </div>
   </section>
 
@@ -591,7 +609,7 @@ function render(){renderToday();if(view==='plan')renderPlan();if(view==='deadlin
 /* ---------- today ---------- */
 function renderToday(){
  const t=today(),d=new Date();
- $('#polDay').textContent=d.toLocaleDateString(undefined,{weekday:'short'});$('#polDate').textContent=d.toLocaleDateString(undefined,{day:'numeric',month:'long'});
+ $('#polDay').textContent=pad(d.getDate());$('#polMo').textContent=d.toLocaleDateString('en',{month:'short'}).toUpperCase();$('#polYr').textContent=d.getFullYear();$('#polDate').textContent=d.toLocaleDateString('en',{weekday:'long'}).toLowerCase();
  if(!loadedT){$('#todayList').innerHTML='<div class="empty" style="padding:14px">loading…</div>';return}
  const list=tasks.filter(x=>!x.done&&((x.doDate&&x.doDate<=t)||(!x.doDate&&!steps(x.id).length&&x.due&&x.due<=t)))
   .concat(tasks.filter(x=>x.done&&x.doneAt&&ymd(new Date(x.doneAt))===t))
@@ -617,10 +635,12 @@ async function loadCal(){
  }catch(e){calEvents=[];$('#calList').innerHTML=`<li>${esc(connMsg(GCAL,e))}</li>`;return}
  renderCal()}
 function renderCal(){if(calEvents==null)return;$('#calList').innerHTML=calEvents.length?calEvents.slice(0,6).map(e=>`<li><span>${esc(e.time)}</span>${esc(e.title)}</li>`).join(''):'<li>nothing else today</li>'}
-function tick(){const d=new Date(),m=d.getMinutes(),h=d.getHours()%12+m/60;
- $('#hM').setAttribute('transform',`rotate(${m*6} 30 30)`);$('#hH').setAttribute('transform',`rotate(${h*30} 30 30)`);
- $('#date').textContent=`${d.getFullYear()}/${pad(d.getMonth()+1)}/${pad(d.getDate())}`}
-tick();const clk=setInterval(tick,30000);
+function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);return Math.ceil(((t-Date.UTC(t.getUTCFullYear(),0,1))/864e5+1)/7)}
+function tick(){const d=new Date();$('#stTime').innerHTML=`${pad(d.getHours())}<span class="colon">:</span>${pad(d.getMinutes())}`;$('#stWeek').textContent=`week ${isoWeek(d)}`}
+tick();const clk=setInterval(tick,15000);
+/* collage drifts a little with the pointer */
+{const cg=$('.collage');let raf=0;
+ if(!RM.matches&&matchMedia('(pointer:fine)').matches)addEventListener('pointermove',e=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{cg.style.setProperty('--px',((e.clientX/innerWidth)-.5).toFixed(3));cg.style.setProperty('--py',((e.clientY/innerHeight)-.5).toFixed(3))})})}
 
 /* ---------- plan ---------- */
 function chip(t,due){const p=parentOf(t);return`<button class="chip${due?' due':''}${t.done?' done':''}" ${due?'':'draggable="true"'} data-tid="${esc(t.id)}" data-due="${due?1:''}">${due?'DUE · ':''}${esc(t.title)}<i>${esc((p?'↳ '+p.title+' · ':'')+subjOf(p||t))}</i></button>`}
