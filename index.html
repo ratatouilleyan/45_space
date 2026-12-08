@@ -246,7 +246,7 @@ input[type=search]::-webkit-search-cancel-button{filter:grayscale(1)}
 
   <!-- LIBRARY -->
   <section class="view" id="v-library">
-   <div class="vh"><div><h2>Library</h2><p id="libSub">Everything you study, filed by subject in Google Drive.</p></div><div class="row"><a class="btn ghost sm hidden" id="driveLink" href="#" target="_blank" rel="noopener" style="display:inline-grid;place-items:center;text-decoration:none">Drive folder ↗</a><button class="btn pri" id="libAdd">Add material</button></div></div>
+   <div class="vh"><div><h2>Library</h2><p id="libSub">Everything you study, filed by subject in Google Drive.</p></div><div class="row"><a class="btn ghost sm hidden" id="driveLink" href="#" target="_blank" rel="noopener" style="display:inline-grid;place-items:center;text-decoration:none">Drive folder ↗</a><button class="btn ghost sm" id="scanBtn" title="Add files you put in Drive › 45/space yourself">Scan Drive</button><button class="btn pri" id="libAdd">Add material</button></div></div>
    <div class="check">
     <h3>* have I saved this? *</h3>
     <input id="q" type="search" autocomplete="off" placeholder="type a title or topic, or paste a link" aria-label="Title, topic or link to check">
@@ -744,6 +744,24 @@ $('#pick').onclick=()=>fi.click();$('#unpick').onclick=()=>{setPending(null);ren
 ['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('on')}));
 drop.addEventListener('drop',e=>{const f=e.dataTransfer?.files?.[0];if(f)setPending(f)});
 
+/* ---------- scan Drive for files added outside the app ---------- */
+$('#scanBtn').onclick=async()=>{if(!col||!mcp){toast('Open 45/space on claude.ai to scan Drive');return}
+ const b=$('#scanBtn');b.disabled=true;b.textContent='scanning…';
+ try{const root=await rootId();const all=[];let tok='';
+  for(let n=0;n<40;n++){const p=await call(DRIVE,'search_files',{query:`'${root}' in ancestors and trashed = false`,excludeContentSnippets:true,pageSize:100,...(tok?{pageToken:tok}:{})});
+   all.push(...(p.files||[]));tok=p.nextPageToken||'';if(!tok)break}
+  const folders={};for(const f of all)if(f.mimeType===FOLDER)folders[f.id]=f;
+  const known=new Set(items.map(i=>i.driveId).filter(Boolean)),byName=new Set(items.map(i=>(i.fileName||'')+'|'+(i.fileSize||0)));let added=0;
+  for(const f of all){if(f.mimeType===FOLDER||known.has(f.id))continue;const name=f.title||f.name||'Untitled';
+   if(SKIPEXT.has(ext(name))||byName.has(name+'|'+(+f.fileSize||0)))continue;
+   const chain=[];let pid=f.parentId;for(let k=0;k<10&&pid&&pid!==root&&folders[pid];k++){chain.unshift(folders[pid].title);pid=folders[pid].parentId}
+   const top=chain[0]||'';const topic=GROUPS.find(g=>g.toLowerCase()===top.toLowerCase())||guessSubj(chain.join('/')+'/'+name)||'Life';
+   await col.doc().set({title:name.replace(/\.[^.]+$/,''),url:'',urlKey:'',topic,type:KIND[ext(name)]||(String(f.mimeType).includes('google-apps')?'Notes':'Other'),where:'Google Drive',tags:chain.slice(1,3),notes:'',
+    fileName:name,fileSize:+f.fileSize||0,hash:'',assetId:'',driveId:f.id,driveUrl:f.viewUrl||`https://drive.google.com/file/d/${f.id}/view`,folderId:f.parentId||'',created:Date.now(),updated:Date.now()});added++}
+  toast(added?`Found ${added} new file${added===1?'':'s'} in Drive › 45/space`:'Nothing new in Drive › 45/space');
+ }catch(e){toast(connMsg(DRIVE,e))}
+ b.disabled=false;b.textContent='Scan Drive'};
+
 /* ---------- bulk folder upload ---------- */
 const SKIPPATH=/(^|\/)(\.[^/]*|__pycache__|node_modules|venv|\.venv|env)(\/|$)/i,SKIPEXT=new Set(['py','pyc','pyo','ipynb','ds_store','tmp','lnk']);
 function guessSubj(p){p=p.toLowerCase();
@@ -768,14 +786,14 @@ $('#bGo').onclick=async()=>{if(!bulk||bulkBusy)return;if(!col||!mcp){toast('Open
  bulkBusy=true;const go=$('#bGo');go.disabled=true;const log=m=>$('#bLog').insertAdjacentHTML('beforeend',`<div>${esc(m)}</div>`);
  const seen=new Set(items.map(i=>i.hash).filter(Boolean));let ok=0,dup=0,big=0,bad=0,i=0;
  for(const x of bulk.files){i++;$('#bProg').textContent=`${i} of ${bulk.files.length}…`;const f=x.file,topic=bulk.groups[x.group].subj;
-  try{if(f.size>MAXF){big++;log(`too big (over 16 MB): ${x.path}`);continue}
+  try{if(f.size>MAXF){big++;log(`too big, put it in Drive › 45/space › ${topic} yourself: ${x.path}`);continue}
    const h=await sha(f);if(h&&seen.has(h)){dup++;continue}
    const folder=await topicFolder(topic);const up=await uploadToDrive(f,folder);if(h)seen.add(h);
    await col.doc().set({title:f.name.replace(/\.[^.]+$/,''),url:'',urlKey:'',topic,type:KIND[ext(f.name)]||'Other',where:'Google Drive',tags:x.sub.slice(-2),notes:'from '+x.path,
     fileName:f.name,fileSize:f.size,hash:h||'',assetId:'',driveId:up.id,driveUrl:up.url,folderId:folder,created:Date.now(),updated:Date.now()});ok++}
   catch(e){bad++;log(`failed: ${x.path} (${e?.message||e?.code||'error'})`);if(['server_not_connected','needs_reauth','approval_required'].includes(e?.code)){log(connMsg(DRIVE,e));break}}}
  $('#bProg').textContent=`Done: ${ok} uploaded${dup?` · ${dup} already saved`:''}${big?` · ${big} too big`:''}${bad?` · ${bad} failed`:''}`;
- go.textContent='Done';bulkBusy=false;bulk=null;toast(`Uploaded ${ok} file${ok===1?'':'s'} to Drive › 45/space`)};
+ go.textContent='Done';if(big)log(`${big} file${big===1?' is':'s are'} over 16 MB. Drag them into Drive › 45/space › subject (drive.google.com or the Google Drive app), then press “Scan Drive” in Library.`);bulkBusy=false;bulk=null;toast(`Uploaded ${ok} file${ok===1?'':'s'} to Drive › 45/space`)};
 
 /* ---------- boot ---------- */
 go(location.hash.slice(1)||'today');
