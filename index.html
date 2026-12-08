@@ -747,7 +747,7 @@ drop.addEventListener('drop',e=>{const f=e.dataTransfer?.files?.[0];if(f)setPend
 /* ---------- scan Drive for files added outside the app ---------- */
 const hiddenName=n=>/^\.|^~\$|^__pycache__$|^node_modules$|^\.?venv$|\.worktrees$|^Icon\r?$/i.test(n);
 const skipFile=n=>hiddenName(n)||SKIPEXT.has(ext(n));
-async function listAll(q){const out=[];let tok='';for(let n=0;n<300;n++){const p=await call(DRIVE,'search_files',{query:q,excludeContentSnippets:true,pageSize:100,...(tok?{pageToken:tok}:{})});out.push(...(p.files||[]));tok=p.nextPageToken||'';if(!tok)break}return out}
+async function listAll(q,snip){const out=[];let tok='';for(let n=0;n<300;n++){const p=await call(DRIVE,'search_files',{query:q,...(snip?{snippetVerbosity:'BRIEF'}:{excludeContentSnippets:true}),pageSize:100,...(tok?{pageToken:tok}:{})});out.push(...(p.files||[]));tok=p.nextPageToken||'';if(!tok)break}return out}
 const matchSubj=n=>GROUPS.find(g=>g.toLowerCase()===String(n).trim().toLowerCase())||guessSubj(n);
 $('#scanBtn').onclick=async()=>{if(!col||!mcp){toast('Open 45/space on claude.ai to scan Drive');return}
  const b=$('#scanBtn');b.disabled=true;const prog=m=>b.textContent=m;prog('scanning…');
@@ -759,17 +759,27 @@ $('#scanBtn').onclick=async()=>{if(!col||!mcp){toast('Open 45/space on claude.ai
     const x={id:c.id,topic:matchSubj(c.title)||f.topic,chain:[...f.chain,c.title]};fol.push(x);queue.push(x)}}
   // 2. files in each folder
   const known=new Map(items.filter(i=>i.driveId).map(i=>[i.driveId,i])),byName=new Set(items.map(i=>(i.fileName||'')+'|'+(i.fileSize||0)));
-  let added=0,fixed=0,done=0;
+  let added=0,fixed=0,done=0;const found=[];
   for(const f of fol){prog(`files… ${++done}/${fol.length}`);
-   for(const d of await listAll(`parentId = '${f.id}' and mimeType != '${FOLDER}' and trashed = false`)){const name=d.title||d.name||'Untitled';
+   for(const d of await listAll(`parentId = '${f.id}' and mimeType != '${FOLDER}' and trashed = false`,!f.topic))found.push({d,f})}
+  // files in folders that name no subject: guess from the title, then ask Claude using the title and opening text
+  const unsure=found.filter(x=>!x.f.topic&&!skipFile(x.d.title||'')&&!guessSubj(x.d.title||'')),ai={};
+  if(unsure.length&&sample){prog('sorting…');
+   for(let k=0;k<unsure.length;k+=40){const chunk=unsure.slice(k,k+40);
+    try{const r=await sample.json(`Sort an IB Diploma student's study files into subjects. Options: ${JSON.stringify(GROUPS)} (Math = Math AA HL, CS = Computer Science, Core = Extended Essay, TOK, CAS; Life = not school).
+Files (id, title, start of the text):
+${chunk.map((x,j)=>`${j}. ${JSON.stringify(x.d.title||'')} :: ${JSON.stringify(String(x.d.contentSnippet||'').replace(/\s+/g,' ').slice(0,300))}`).join('\n')}
+Reply with JSON only: {"subjects":["one option per file, in order"]}`,{modelTier:'quick'});
+     (r?.subjects||[]).forEach((g,j)=>{if(chunk[j]&&GROUPS.includes(g))ai[chunk[j].d.id]=g})}catch(e){}}}
+  for(const {d,f} of found){const name=d.title||d.name||'Untitled';
     const old=known.get(d.id);
     if(skipFile(name)){if(old){await col.doc(old.id).delete().catch(()=>{});fixed++}continue}
-    const topic=f.topic||guessSubj(name)||'Life';
-    if(old){if(old.topic!==topic){await col.doc(old.id).update({topic,folderId:d.parentId||'',updated:Date.now()}).catch(()=>{});fixed++}continue}
+    const topic=f.topic||guessSubj(name)||ai[d.id]||'Life';
+    if(old){if(old.topic!==topic&&!(topic==='Life'&&!f.topic)){await col.doc(old.id).update({topic,folderId:d.parentId||'',updated:Date.now()}).catch(()=>{});fixed++}continue}
     if(byName.has(name+'|'+(+d.fileSize||0)))continue;
     await col.doc().set({title:name.replace(/\.[^.]+$/,''),url:'',urlKey:'',topic,type:KIND[ext(name)]||(String(d.mimeType).includes('google-apps')?'Notes':'Other'),where:'Google Drive',
      tags:f.chain.filter(n=>!matchSubj(n)).slice(-2),notes:'',fileName:name,fileSize:+d.fileSize||0,hash:'',assetId:'',driveId:d.id,driveUrl:d.viewUrl||`https://drive.google.com/file/d/${d.id}/view`,folderId:d.parentId||'',created:Date.now(),updated:Date.now()});
-    known.set(d.id,{topic});added++}}
+    known.set(d.id,{topic});added++}
   // 3. drop hidden or Python files a previous scan let in
   for(const i of items)if(i.fileName&&skipFile(i.fileName)&&known.has(i.driveId)){await col.doc(i.id).delete().catch(()=>{});fixed++}
   toast(added||fixed?`Scan done: ${added} new · ${fixed} fixed`:'Nothing new in Drive › 45/space');
