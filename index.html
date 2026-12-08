@@ -156,6 +156,13 @@ input[type=search]::-webkit-search-cancel-button{filter:grayscale(1)}
 .dock svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;font:13px var(--mono);opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;z-index:30}
 #toast.show{opacity:1}
+#iconView{position:fixed;inset:0;z-index:100;cursor:pointer}
+#iconView .sq{position:relative;width:100vw;height:100vw;max-height:100vh;max-width:100vh;overflow:hidden}
+#iconView .n{position:absolute;left:11%;top:23%;font:39cqw/1 var(--tw);letter-spacing:-.01em}
+#iconView .st{position:absolute;left:12%;top:18%;font:8.6cqw var(--tw);opacity:.35}
+#iconView .s{position:absolute;left:29%;top:62%;font:12cqw/1.2 "Homemade Apple",cursive;transform:rotate(-6deg)}
+#iconView .sq{container-type:inline-size}
+#iconView p{font:13px var(--mono);text-align:center;opacity:.5;margin:24px 16px}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 @media(max-width:1100px){.cal{display:none}.weekstrip{left:0;right:0}}
 @media(max-width:860px){
@@ -437,7 +444,15 @@ function go(v){view=['today','plan','deadlines','subjects','core','library'].inc
  for(const a of $$('.side a.v'))a.toggleAttribute('aria-current',a.dataset.v===view),a.dataset.v===view&&a.setAttribute('aria-current','page');
  for(const b of $$('.dock [data-go]'))b.dataset.go===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
  render();if(view==='subjects')requestAnimationFrame(frame)}
-addEventListener('hashchange',()=>go(location.hash.slice(1)));
+let iconMode=false;
+addEventListener('hashchange',()=>{if(!iconMode)go(location.hash.slice(1))});
+/* #icon or #icon-dark: shows the app icon full screen, so a Home Screen bookmark made now takes it as its picture.
+   The address switches to #today underneath, so the bookmark opens Today. */
+function showIcon(dark){iconMode=true;const v=document.createElement('div');v.id='iconView';
+ const bg=dark?'#141414':'#faf9f6',ink=dark?'#f4f3ef':'#141414';v.style.background=bg;v.style.color=ink;
+ v.innerHTML='<div class="sq"><span class="st">*</span><span class="n">45/</span><span class="s">space</span></div><p>Add to Home Screen now. Tap anywhere to open 45/space.</p>';
+ v.onclick=()=>{iconMode=false;v.remove();go('today')};document.body.append(v);
+ setTimeout(()=>{try{location.replace('#today')}catch(e){}},400)}
 for(const b of $$('.dock [data-go]'))b.onclick=()=>{location.hash=b.dataset.go};
 
 function render(){renderToday();if(view==='plan')renderPlan();if(view==='deadlines')renderDeadlines();if(view==='subjects')renderSubjects();if(view==='core')renderCore();if(view==='library'){renderList();renderCheck()}}
@@ -820,7 +835,7 @@ $('#bGo').onclick=async()=>{if(!bulk||bulkBusy)return;if(!col||!mcp){toast('Open
  go.textContent='Done';if(big)log(`${big} file${big===1?' is':'s are'} over 16 MB. Drag them into Drive › 45/space › subject (drive.google.com or the Google Drive app), then press “Scan Drive” in Library.`);bulkBusy=false;bulk=null;toast(`Uploaded ${ok} file${ok===1?'':'s'} to Drive › 45/space`)};
 
 /* ---------- boot ---------- */
-go(location.hash.slice(1)||'today');
+{const h=location.hash.slice(1);if(h==='icon'||h==='icon-dark'){go('today');showIcon(h==='icon-dark')}else go(h||'today')}
 (async()=>{
  if(!window.claude?.use){$('#sync').textContent='open on claude.ai to use';return}
  const [d,u,m,s]=await Promise.all([claude.use('db'),claude.use('user'),claude.use('mcp'),claude.use('sample')]);
