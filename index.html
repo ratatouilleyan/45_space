@@ -46,7 +46,7 @@ button.danger{color:var(--bad)}
 .hit{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 2px;border-bottom:1px solid #e4e8f1}
 .hit small{display:block;color:#5a6378}
 .why{background:var(--hi);color:var(--hiInk);border-radius:6px;padding:2px 8px;font-size:13px;white-space:nowrap}
-.stats{margin-top:18px;color:#c4cbe0;font-size:14px}
+.stats{margin-top:18px;color:#c4cbe0;font-size:14px}.stats a{color:var(--hi)}
 section.form{border-bottom:1px solid var(--line)}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
 .grid .full{grid-column:1/-1}
@@ -77,7 +77,7 @@ section.form{border-bottom:1px solid var(--line)}
 <header class="top band">
  <div class="wrap">
   <h1>Learning Library</h1>
-  <p class="sub">Everything you study, in one place on your Mac and your phone. <b>Check first</b>, then add.</p>
+  <p class="sub">Everything you study, in one place on your Mac and your phone. <b>Check first</b>, then add: files go straight into your Google Drive, sorted into a folder per topic.</p>
   <div class="slip">
    <label class="lb" for="q">Have I saved this already?</label>
    <input id="q" type="search" autocomplete="off" placeholder="Type a title, topic or paste a link">
@@ -85,7 +85,7 @@ section.form{border-bottom:1px solid var(--line)}
    <input id="fileIn" type="file" class="hidden">
    <div id="res" aria-live="polite"></div>
   </div>
-  <div class="stats" id="stats">Connecting to your library…</div>
+  <div class="stats"><span id="stats">Connecting to your library…</span> <span id="drive"></span></div>
  </div>
 </header>
 
@@ -95,14 +95,14 @@ section.form{border-bottom:1px solid var(--line)}
   <form id="form" class="grid">
    <label class="full"><span>Title</span><input id="fTitle" required placeholder="e.g. Linear algebra – lecture 4 notes"></label>
    <label class="full"><span>Link (optional)</span><input id="fUrl" type="url" placeholder="https://… Google Drive, YouTube, Claude chat, article"></label>
-   <label><span>Topic</span><input id="fTopic" list="topics" placeholder="e.g. Statistics"><datalist id="topics"></datalist></label>
+   <div><label for="fTopic" style="font-size:14px;font-weight:600;display:block;margin-bottom:5px">Topic (becomes the Drive folder)</label><div class="row" style="flex-wrap:nowrap"><input id="fTopic" list="topics" placeholder="Leave blank and Claude picks one"><button type="button" class="ghost" id="sug">Suggest</button></div><datalist id="topics"></datalist></div>
    <label><span>Type</span><select id="fType"></select></label>
    <label><span>Original lives on</span><select id="fWhere"></select></label>
    <label><span>Tags (comma separated)</span><input id="fTags" placeholder="exam, week 3"></label>
    <label class="full"><span>Notes</span><textarea id="fNotes" rows="3" placeholder="What it covers, why it's useful"></textarea></label>
    <div class="full">
     <div class="filebox"><span id="fFile" class="note">No file attached.</span><button type="button" class="ghost" id="pick">Attach file</button><button type="button" class="ghost hidden" id="unpick">Remove</button></div>
-    <p class="note">PDFs, images, videos, text and Markdown up to 32 MB are stored here. Other files (Word, PowerPoint, Keynote) keep only their fingerprint for duplicate checks: put the file in Google Drive and paste its link above.</p>
+    <p class="note">Any file up to 16 MB is uploaded to Google Drive › Learning Library › your topic. For bigger files, upload them to Drive yourself and paste the link above; the app still records the fingerprint so duplicates are caught.</p>
    </div>
    <div class="full"><div id="formWarn" class="warn hidden"></div>
     <div class="row" style="margin-top:6px"><button class="pri" id="save" type="submit">Save to library</button></div></div>
@@ -127,16 +127,18 @@ section.form{border-bottom:1px solid var(--line)}
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DRIVE='Google Drive',ROOT='Learning Library',FOLDER='application/vnd.google-apps.folder';
 const TYPES=['PDF','Notes','Article','Video','Book','Course','Claude chat','Slides','Image','Other'];
-const WHERE=['Stored here','Google Drive','Mac','Phone','Claude','Web','Paper'];
-const EXT={pdf:'application/pdf',md:'text/markdown',markdown:'text/markdown',txt:'text/plain',csv:'text/csv',json:'application/json',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',mp4:'video/mp4',webm:'video/webm'};
+const WHERE=['Google Drive','Web','Claude','Mac','Phone','Paper','Stored here'];
+const MIME={pdf:'application/pdf',md:'text/markdown',markdown:'text/markdown',txt:'text/plain',csv:'text/csv',json:'application/json',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',heic:'image/heic',mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',mp3:'audio/mpeg',m4a:'audio/mp4',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',ppt:'application/vnd.ms-powerpoint',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',epub:'application/epub+zip',zip:'application/zip',key:'application/vnd.apple.keynote',pages:'application/vnd.apple.pages'};
 const KIND={pdf:'PDF',md:'Notes',markdown:'Notes',txt:'Notes',doc:'Notes',docx:'Notes',pages:'Notes',ppt:'Slides',pptx:'Slides',key:'Slides',png:'Image',jpg:'Image',jpeg:'Image',gif:'Image',webp:'Image',heic:'Image',mp4:'Video',webm:'Video',mov:'Video',epub:'Book'};
 const STOP=new Set(['the','an','of','and','to','in','for','on','with','by','pdf','copy','final','new','v1','v2','v3']);
+const MAXF=16*1048576;
 $('#fType').innerHTML=TYPES.map(t=>`<option>${t}</option>`).join('');
 $('#fWhere').innerHTML=WHERE.map(t=>`<option>${t}</option>`).join('');
-let db=null,assets=null,col=null,items=[],loaded=false,pending=null,editing=null,forceSave=false;
+let db=null,col=null,mcp=null,sample=null,fileArgs=false,items=[],settings={folders:{}},loaded=false,pending=null,editing=null,forceSave=false;
 
-const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),3200)};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),4500)};
 const ext=n=>(String(n||'').match(/\.([a-z0-9]+)$/i)||[,''])[1].toLowerCase();
 const size=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
 const day=ms=>new Date(ms).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
@@ -148,7 +150,68 @@ function toks(s){s=String(s||'').toLowerCase().replace(/\.[a-z0-9]{2,5}$/,'');co
   else if(w.length>1&&!STOP.has(w))o.add(w)}return o}
 function sim(a,b){const A=toks(a),B=toks(b);if(!A.size||!B.size)return 0;let n=0;A.forEach(w=>B.has(w)&&n++);return 2*n/(A.size+B.size)}
 async function sha(file){try{const h=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());return[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}catch(e){return null}}
+const cleanTopic=t=>String(t||'').replace(/[\/\\]+/g,'-').replace(/\s+/g,' ').trim().slice(0,60);
+const q1=s=>String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
 
+/* ---------- Google Drive ---------- */
+function driveMsg(e){const c=e?.code;
+ if(c==='server_not_connected')return'Google Drive isn’t connected. Add it in claude.ai Settings › Connectors.';
+ if(c==='needs_reauth')return'Google Drive needs reconnecting in claude.ai Settings › Connectors.';
+ if(c==='approval_required'||c==='not_in_manifest'||c==='consent_required')return'This page needs your OK to use Google Drive. Save again and choose Allow.';
+ if(c==='blocked_by_policy')return'Google Drive uploads aren’t available here.';
+ if(c==='selection_required')return'Choose which Google Drive account to use when claude.ai asks.';
+ if(c==='server_unavailable')return'Google Drive didn’t answer. The file may or may not have uploaded: check Drive before trying again.';
+ return'Google Drive problem: '+(e?.message||'unknown error').slice(0,140)}
+async function drive(tool,input){const r=await mcp.callTool(DRIVE,tool,input,{cache:false});return r.payload||{}}
+const firstFile=p=>(p.files||p.items||p.results||[]).find(f=>f&&f.id&&!f.trashed);
+async function saveSettings(){await col.doc('_settings').set({rootId:settings.rootId||'',folders:settings.folders||{}})}
+async function rootId(){
+ if(settings.rootId)return settings.rootId;
+ const found=firstFile(await drive('search_files',{query:`title = '${ROOT}' and mimeType = '${FOLDER}' and trashed = false`,excludeContentSnippets:true,pageSize:5}));
+ settings.rootId=found?found.id:(await drive('create_file',{title:ROOT,contentMimeType:FOLDER})).id;
+ if(!settings.rootId)throw{message:'Couldn’t create the Learning Library folder'};
+ await saveSettings();showDrive();return settings.rootId}
+async function topicFolder(topic){
+ const key=topic.toLowerCase();if(settings.folders?.[key])return settings.folders[key];
+ const root=await rootId();
+ const found=firstFile(await drive('search_files',{query:`title = '${q1(topic)}' and mimeType = '${FOLDER}' and parentId = '${root}' and trashed = false`,excludeContentSnippets:true,pageSize:5}));
+ const id=found?found.id:(await drive('create_file',{title:topic,contentMimeType:FOLDER,parentId:root})).id;
+ if(!id)throw{message:'Couldn’t create the folder '+topic};
+ settings.folders={...(settings.folders||{}),[key]:id};await saveSettings();return id}
+function b64(file){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(file)})}
+async function uploadToDrive(file,folderId){
+ const type=file.type||MIME[ext(file.name)]||'application/octet-stream';
+ const base={title:file.name,parentId:folderId,contentMimeType:type,disableConversionToGoogleType:true};
+ let p;
+ if(fileArgs){try{p=await drive('create_file',{...base,base64Content:{$file:{data:file,name:file.name,type}}})}
+  catch(e){if(!(e?.code==='bad_request'||e?.code==='capability_disabled')||file.size>700000)throw e}}
+ if(!p){if(file.size>700000)throw{message:'This view can’t send files over 700 KB to Drive. Open the page on claude.ai in the Claude app or a browser and try again.'};
+  p=await drive('create_file',{...base,base64Content:await b64(file)})}
+ if(!p.id)throw{message:'Drive didn’t return the new file'};
+ return{id:p.id,url:p.viewUrl||`https://drive.google.com/file/d/${p.id}/view`}}
+function showDrive(){const el=$('#drive');el.textContent='';if(!settings.rootId)return;
+ const a=document.createElement('a');a.href='https://drive.google.com/drive/folders/'+encodeURIComponent(settings.rootId);a.target='_blank';a.rel='noopener';a.textContent='Open the Drive folder';el.append('· ',a)}
+
+/* ---------- Claude picks a topic ---------- */
+async function suggestTopic(){
+ if(!sample)return'';
+ const topics=[...new Set(items.map(i=>i.topic).filter(Boolean))];
+ const prompt=`You sort study materials into subject folders.
+Existing folders: ${JSON.stringify(topics)}
+New item:
+title: ${JSON.stringify($('#fTitle').value)}
+file name: ${JSON.stringify(pending?.file.name||editing?.fileName||'')}
+link: ${JSON.stringify($('#fUrl').value)}
+type: ${JSON.stringify($('#fType').value)}
+notes: ${JSON.stringify($('#fNotes').value.slice(0,500))}
+Pick the folder. Reuse an existing folder name exactly if the item belongs there. Otherwise invent a broad subject name of 1 to 3 words in Title Case (a school subject or field, like "Statistics" or "Machine Learning", not the item's own title), in the same language as the title.
+Reply with JSON only: {"topic":"..."}`;
+ try{const r=await sample.json(prompt,{modelTier:'quick'});return cleanTopic(r?.topic)}catch(e){return''}}
+async function fillTopic(){const b=$('#sug');if(!$('#fTitle').value.trim()&&!pending)return;b.disabled=true;b.textContent='Thinking…';
+ const t=await suggestTopic();b.disabled=false;b.textContent='Suggest';if(t)$('#fTopic').value=t;else if(!sample)toast('Topic suggestions aren’t available here.')}
+$('#sug').onclick=fillTopic;
+
+/* ---------- duplicate check ---------- */
 function findMatches({text='',hash=null,fileName='',url=''},skip){
  const t=text.trim(),uk=normUrl(url||(isUrl(t)?t:'')),out=[];
  for(const it of items){if(it.id===skip)continue;let why='',r=9;
@@ -161,7 +224,7 @@ function findMatches({text='',hash=null,fileName='',url=''},skip){
   if(why)out.push({it,why,r})}
  return out.sort((a,b)=>a.r-b.r).slice(0,8)}
 
-function link(it){if(it.assetId)return'/_blob/'+it.assetId;if(it.url&&/^https:\/\//i.test(it.url))return it.url;return''}
+function link(it){if(it.driveUrl&&/^https:\/\//i.test(it.driveUrl))return it.driveUrl;if(it.assetId)return'/_blob/'+it.assetId;if(it.url&&/^https:\/\//i.test(it.url))return it.url;return''}
 function renderCheck(){
  const q=$('#q').value,res=$('#res');
  if(!q.trim()&&!pending){res.innerHTML='';return}
@@ -176,7 +239,6 @@ function renderCheck(){
  $('#addFromCheck').onclick=()=>openForm(null,true);
  $('#clearCheck').onclick=()=>{$('#q').value='';setPending(null);renderCheck()};
 }
-
 async function setPending(file){
  if(!file){pending=null;showFile();return}
  pending={file,hash:null};showFile();$('#res').innerHTML='<div class="verdict dup">Reading file…</div>';
@@ -184,10 +246,11 @@ async function setPending(file){
 }
 function showFile(){
  const f=pending?.file;
- $('#fFile').textContent=f?`${f.name} (${size(f.size)})${EXT[ext(f.name)]&&f.size<=33554432?' will be stored here':' – fingerprint only'}`:(editing&&editing.fileName?`Current: ${editing.fileName}`:'No file attached.');
+ $('#fFile').textContent=f?`${f.name} (${size(f.size)})${f.size<=MAXF?' will upload to Google Drive':' is over 16 MB: only its fingerprint will be saved'}`:(editing&&editing.fileName?`Current: ${editing.fileName}`:'No file attached.');
  $('#unpick').classList.toggle('hidden',!f);
 }
 
+/* ---------- form ---------- */
 function openForm(it,fromCheck){
  editing=it||null;forceSave=false;$('#formWarn').classList.add('hidden');
  $('#formTitle').textContent=it?'Edit material':'Add material';
@@ -197,10 +260,11 @@ function openForm(it,fromCheck){
  $('#fUrl').value=it?it.url||'':(fromCheck&&isUrl(q)?q:'');
  $('#fTopic').value=it?.topic||'';$('#fTags').value=(it?.tags||[]).join(', ');$('#fNotes').value=it?.notes||'';
  $('#fType').value=it?.type||(pending?KIND[ext(pending.file.name)]||'Other':(isUrl(q)?'Article':'Notes'));
- $('#fWhere').value=it?.where||(pending&&EXT[ext(pending.file.name)]?'Stored here':(/drive\.google|docs\.google/.test(q)?'Google Drive':/claude\.ai/.test(q)?'Claude':isUrl(q)?'Web':'Mac'));
+ $('#fWhere').value=it?.where||(pending?'Google Drive':(/drive\.google|docs\.google/.test(q)?'Google Drive':/claude\.ai/.test(q)?'Claude':isUrl(q)?'Web':'Mac'));
  if(it)pending=null;showFile();
  $('#formSec').classList.remove('hidden');$('#formSec').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
  setTimeout(()=>$('#fTitle').focus({preventScroll:true}),300);
+ if(!it&&sample&&($('#fTitle').value.trim()||pending))fillTopic();
 }
 function closeForm(){$('#formSec').classList.add('hidden');editing=null;forceSave=false}
 
@@ -211,25 +275,35 @@ $('#form').addEventListener('submit',async e=>{
  if(url&&!/^https?:\/\//i.test(url)){toast('Links need to start with https://');return}
  if(!forceSave){const m=findMatches({text:title,hash:pending?.hash,fileName:pending?.file.name,url},editing?.id).filter(x=>x.r<=3);
   if(m.length){const w=$('#formWarn');w.textContent=`Looks like a duplicate of “${m[0].it.title}” (${m[0].why.toLowerCase()}). Press save again to keep both.`;w.classList.remove('hidden');forceSave=true;return}}
- const btn=$('#save');btn.disabled=true;btn.textContent='Saving…';
+ const btn=$('#save'),label=editing?'Save changes':'Save to library';btn.disabled=true;
  try{
-  const d={title,url,urlKey:url?normUrl(url):'',topic:$('#fTopic').value.trim(),type:$('#fType').value,where:$('#fWhere').value,
+  let topic=cleanTopic($('#fTopic').value);
+  if(!topic&&(pending||editing?.driveId)){btn.textContent='Choosing a topic…';topic=await suggestTopic();$('#fTopic').value=topic}
+  const d={title,url,urlKey:url?normUrl(url):'',topic,type:$('#fType').value,where:$('#fWhere').value,
    tags:$('#fTags').value.split(',').map(s=>s.trim()).filter(Boolean),notes:$('#fNotes').value.trim(),
    fileName:editing?.fileName||'',fileSize:editing?.fileSize||0,hash:editing?.hash||'',assetId:editing?.assetId||'',
+   driveId:editing?.driveId||'',driveUrl:editing?.driveUrl||'',folderId:editing?.folderId||'',
    created:editing?.created||Date.now(),updated:Date.now()};
-  if(pending){const f=pending.file,t=EXT[ext(f.name)];
-   d.fileName=f.name;d.fileSize=f.size;d.hash=pending.hash||await sha(f)||'';d.assetId='';
-   if(t&&f.size<=33554432&&assets){try{const r=await assets.upload(f,{type:t});d.assetId=r.id;d.where='Stored here'}
-    catch(err){toast(err?.code==='quota_or_state'?'Storage is full: saved the details without the file.':'Couldn’t store the file, saved its details and fingerprint.')}}
-   else if(d.where==='Stored here')d.where='Mac'}
-  const ref=editing?col.doc(editing.id):col.doc();
-  await ref.set(d);
-  toast(editing?'Saved changes':'Added to your library');
+  if(pending){const f=pending.file;
+   d.fileName=f.name;d.fileSize=f.size;d.hash=pending.hash||await sha(f)||'';
+   if(f.size<=MAXF){
+    if(!mcp)throw{message:'Google Drive isn’t available in this view. Open the page on claude.ai.'};
+    btn.textContent='Making folder…';const folder=await topicFolder(d.topic||'Unsorted');
+    btn.textContent='Uploading to Drive…';const up=await uploadToDrive(f,folder);
+    Object.assign(d,{driveId:up.id,driveUrl:up.url,folderId:folder,where:'Google Drive',assetId:''})}
+   else toast('Over 16 MB: saved the details and fingerprint. Upload the file to Drive yourself and paste its link.')}
+  else if(editing?.driveId&&mcp&&cleanTopic(editing.topic).toLowerCase()!==(d.topic||'Unsorted').toLowerCase()){
+   btn.textContent='Moving in Drive…';const folder=await topicFolder(d.topic||'Unsorted');
+   try{await drive('update_file',{fileId:editing.driveId,parentId:folder});d.folderId=folder}catch(err){toast('Saved, but couldn’t move the file in Drive: '+driveMsg(err))}}
+  btn.textContent='Saving…';
+  await (editing?col.doc(editing.id):col.doc()).set(d);
+  toast(editing?'Saved changes':(d.driveId?`Uploaded to Drive › ${ROOT} › ${d.topic||'Unsorted'}`:'Added to your library'));
   closeForm();setPending(null);$('#q').value='';renderCheck();
- }catch(err){toast(err?.code==='quota_exceeded'?'Your library is full. Delete some items first.':'Couldn’t save. Check your connection and try again.')}
- finally{btn.disabled=false;btn.textContent=editing?'Save changes':'Save to library'}
+ }catch(err){toast(err?.code==='quota_exceeded'?'Your library is full. Delete some items first.':err?.code||err?.message?driveMsg(err):'Couldn’t save. Check your connection and try again.')}
+ finally{btn.disabled=false;btn.textContent=label}
 });
 
+/* ---------- list ---------- */
 function renderList(){
  const topics=[...new Set(items.map(i=>i.topic).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
  const tSel=$('#topicF'),cur=tSel.value;
@@ -239,22 +313,22 @@ function renderList(){
  const s=$('#search').value.trim().toLowerCase();
  const list=items.filter(i=>(!tSel.value||i.topic===tSel.value)&&(!ty.value||i.type===ty.value)&&
   (!s||[i.title,i.topic,i.notes,i.fileName,i.url,(i.tags||[]).join(' ')].join(' ').toLowerCase().includes(s)));
- $('#stats').textContent=loaded?`${items.length} item${items.length===1?'':'s'} across ${topics.length} topic${topics.length===1?'':'s'}`:$('#stats').textContent;
+ if(loaded)$('#stats').textContent=`${items.length} item${items.length===1?'':'s'} across ${topics.length} topic${topics.length===1?'':'s'}`;
  if(!loaded){$('#list').innerHTML='<div class="empty">Loading…</div>';return}
  if(!items.length){$('#list').innerHTML='<div class="empty">Your library is empty. Drop your first file in the box at the top, or press Add material.</div>';return}
  if(!list.length){$('#list').innerHTML='<div class="empty">Nothing matches that search.</div>';return}
  $('#list').innerHTML=list.map(i=>{const l=link(i);return`<article class="item" data-id="${esc(i.id)}">
   <div><h3>${l?`<a href="${esc(l)}" target="_blank" rel="noopener">${esc(i.title)}</a>`:esc(i.title)}</h3>
-  <div class="meta">${esc([i.type,i.topic,i.where,i.fileName&&!i.assetId?i.fileName:'',i.fileSize?size(i.fileSize):'',day(i.created)].filter(Boolean).join(' · '))}</div>
+  <div class="meta">${esc([i.type,i.topic,i.where,i.fileName&&!i.driveId&&!i.assetId?i.fileName:'',i.fileSize?size(i.fileSize):'',day(i.created)].filter(Boolean).join(' · '))}</div>
   ${(i.tags||[]).length?`<div class="tags">${i.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`:''}</div>
-  <div class="acts"><button data-a="edit">Edit</button><button data-a="del" class="danger">Delete</button></div>
+  <div class="acts"><button data-a="edit">Edit</button><button data-a="del" class="danger">Remove</button></div>
   ${i.notes?`<p class="notes">${esc(i.notes)}</p>`:''}</article>`}).join('');
 }
 $('#list').addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;const id=b.closest('.item').dataset.id,it=items.find(x=>x.id===id);if(!it)return;
  if(b.dataset.a==='edit')openForm(it);
- if(b.dataset.a==='del'){b.textContent='Sure?';b.dataset.a='del2';setTimeout(()=>{if(b.isConnected&&b.dataset.a==='del2'){b.textContent='Delete';b.dataset.a='del'}},4000);return}
- if(b.dataset.a==='del2'){b.disabled=true;try{await col.doc(id).delete();if(it.assetId&&assets)assets.delete(it.assetId).catch(()=>{});toast('Deleted')}catch(err){b.disabled=false;toast('Couldn’t delete. Try again.')}}
+ if(b.dataset.a==='del'){b.textContent=it.driveId?'Remove? (Drive copy stays)':'Sure?';b.dataset.a='del2';setTimeout(()=>{if(b.isConnected&&b.dataset.a==='del2'){b.textContent='Remove';b.dataset.a='del'}},5000);return}
+ if(b.dataset.a==='del2'){b.disabled=true;try{await col.doc(id).delete();toast(it.driveId?'Removed from the library. The file is still in Google Drive.':'Removed')}catch(err){b.disabled=false;toast('Couldn’t remove. Try again.')}}
 });
 
 $('#q').addEventListener('input',renderCheck);
@@ -271,15 +345,19 @@ renderList();
 
 (async()=>{
  if(!window.claude?.use){$('#stats').textContent='Open this page on claude.ai to use your library.';return}
- const [d,u,a]=await Promise.all([claude.use('db'),claude.use('user'),claude.use('assets')]);
- assets=a;const id=u?await u.id():null;
+ const [d,u,m,s]=await Promise.all([claude.use('db'),claude.use('user'),claude.use('mcp'),claude.use('sample')]);
+ mcp=m;sample=s;
+ if(mcp)mcp.listTools().then(r=>{fileArgs=!!r?.fileArgs}).catch(()=>{});
+ const id=u?await u.id():null;
  if(!d||!id){$('#stats').textContent='Sign in to Claude to open your library.';return}
  db=d;col=db.collection('data/users/'+id);
  const timer=setTimeout(()=>{if(!loaded)$('#stats').textContent='Can’t reach your library yet. Check your connection.'},10000);
  col.onSnapshot(snap=>{
-  items=snap.docs.map(x=>({id:x.id,...x.data()})).sort((p,q)=>(q.created||0)-(p.created||0));
+  const all=snap.docs.map(x=>({id:x.id,...x.data()}));
+  const st=all.find(x=>x.id==='_settings');if(st)settings={rootId:st.rootId||'',folders:{...(st.folders||{})}};
+  items=all.filter(x=>x.id!=='_settings').sort((p,q)=>(q.created||0)-(p.created||0));
   if(!snap.metadata.fromCache){loaded=true;clearTimeout(timer)}else if(items.length)loaded=true;
-  renderList();renderCheck();
+  showDrive();renderList();renderCheck();
  },err=>{clearTimeout(timer);$('#stats').textContent='Lost the connection to your library. Reload to try again.'});
 })();
 }
