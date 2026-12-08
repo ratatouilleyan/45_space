@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>45/space · timer storyboard</title>
+<meta name="claude:search" content="A storyboard for adding a study timer to the 45/space planner: a start button on each task, a running timer bar, a finished-session receipt, and a Time section that totals hours by subject. Black, white and grey paper collage style with typewriter and handwritten lettering.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Homemade+Apple&family=Inter:wght@300;400;500&family=Courier+Prime&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, satisfying, personal; a scrapbook for study time, never a pressure meter.
+   IDEA: a time card punched at a desk: start, a ticking typewriter clock, a receipt when you stop.
+   PICTURE: five frames of the real screens, drawn at size.
+   COLOUR and TYPE: black, white and greys on off-white; Special Elite, Homemade Apple, Inter, Courier Prime.
+   LAYOUT: numbered frames down the page, a note beside each, open questions at the end. */
+:root{color-scheme:light dark;--paper:light-dark(#faf9f6,#0f0f0f);--card:light-dark(#fff,#181818);--ink:light-dark(#141414,#ededeb);--mut:light-dark(#8b8a86,#8f8e8a);--line:light-dark(#e6e4df,#2a2a2a);--soft:light-dark(#efeee9,#222);--mono:"Courier Prime",monospace;--tw:"Special Elite",monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1160px;margin:0 auto;padding:clamp(28px,5vw,64px) max(4vw,16px) 80px}
+h1{font:400 clamp(36px,5vw,52px)/1.05 var(--tw);margin:0}
+.lede{font:14px/1.6 var(--mono);color:var(--mut);max-width:62ch;margin:12px 0 0}
+.frame{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;margin-top:56px;padding-top:22px;border-top:1px solid var(--ink)}
+.frame h2{font:400 26px/1.1 var(--tw);margin:0 0 8px}
+.frame .num{font:13px var(--mono);color:var(--mut)}
+.frame aside p{margin:0 0 10px;font-size:15px}
+.frame aside ul{margin:0;padding-left:18px;font-size:15px}.frame aside li{margin-bottom:6px}
+.stage{background:var(--soft);padding:clamp(16px,3vw,32px);display:flex;justify-content:center;align-items:flex-start;gap:24px;flex-wrap:wrap}
+.phone{width:320px;background:var(--paper);border:1px solid var(--line);border-radius:28px;padding:18px 14px 80px;position:relative;box-shadow:0 18px 40px rgba(0,0,0,.08);overflow:hidden;min-height:520px}
+.desk{flex:1 1 100%;max-width:780px;background:var(--paper);border:1px solid var(--line);padding:24px;box-shadow:0 18px 40px rgba(0,0,0,.06)}
+.slip{background:#fff;color:#141414;border:1px solid #eceae4;padding:16px 14px 10px;box-shadow:0 14px 30px rgba(0,0,0,.08)}
+.slip h3{font:400 26px/1 var(--tw);text-align:center;margin:0 0 4px}.slip h3 span{color:#9a9994;font-size:.7em;vertical-align:.25em;margin:0 .2em}
+.slip .sub{font:11px var(--mono);color:#77766f;text-align:center;margin:0 0 8px}
+.tk{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:9px;align-items:center;padding:8px 0;border-top:1px solid #eceae4}
+.tk:first-of-type{border-top:0}
+.cb{width:16px;height:16px;border:1.5px solid #141414}
+.tk b{font-weight:400;font-size:14px;display:block;line-height:1.3}.tk small{font:11px var(--mono);color:#8b8a86}
+.r{display:flex;gap:6px;align-items:center}
+.tg{font:10px var(--mono);background:#efeee9;padding:2px 6px}
+.play{width:30px;height:30px;border-radius:50%;border:1.3px solid #141414;display:grid;place-items:center;background:#fff;flex:none}
+.play svg{width:11px;height:11px;fill:#141414}
+.tk.on{background:#141414;color:#fff;margin:0 -14px;padding:10px 14px}.tk.on small{color:#bdbcb7}.tk.on .cb{border-color:#fff}
+.tk.on .play{background:#fff;border-color:#fff}
+.live{font:15px var(--mono);letter-spacing:.02em}
+.ring{outline:2px dashed #141414;outline-offset:3px;border-radius:50%}
+.callout{font:13px/1.35 "Homemade Apple",cursive;position:absolute;color:var(--ink)}
+.bar{position:absolute;left:12px;right:12px;bottom:76px;background:#141414;color:#fff;border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.bar .dot{width:8px;height:8px;border-radius:50%;background:#fff;flex:none}
+.bar .t{font:22px/1 var(--tw);flex:none}
+.bar .n{font:12px/1.3 var(--mono);color:#cfcec8;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar button{width:32px;height:32px;border-radius:8px;border:0;background:#2a2a2a;color:#fff;font:13px Inter;flex:none}
+.dock{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:3px;padding:5px;background:#141414;border-radius:12px}
+.dock i{width:34px;height:34px;border-radius:8px;display:block;background:#2a2a2a}.dock i.a{background:#fff}.dock i.o{background:transparent;border:1px solid #444}
+.mini{font:11px var(--mono);color:var(--mut);margin:0 0 8px}
+.receipt{background:#fff;color:#141414;width:260px;margin:30px auto 0;padding:20px 18px 16px;box-shadow:0 22px 46px rgba(0,0,0,.14);transform:rotate(-1.5deg);position:relative;font:13px/1.6 var(--mono)}
+.receipt::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px;background:radial-gradient(circle at 6px 0,transparent 5px,#fff 5.5px) 0 0/12px 8px}
+.receipt h4{font:400 22px var(--tw);text-align:center;margin:0 0 10px}
+.receipt .big{font:400 48px/1 var(--tw);text-align:center;margin:6px 0 2px}
+.receipt .row{display:flex;justify-content:space-between;border-top:1px dashed #cfcec8;padding-top:6px;margin-top:6px}
+.stamp{position:absolute;right:-14px;top:58px;border:2px solid #141414;padding:2px 8px;font:13px var(--tw);transform:rotate(12deg);background:#fff}
+.btns{display:flex;gap:8px;margin-top:14px}.btns span{flex:1;text-align:center;border:1px solid #141414;padding:8px 4px;font:10px Inter;letter-spacing:.14em;text-transform:uppercase}.btns span.p{background:#141414;color:#fff}
+.vh{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid var(--ink);padding-bottom:10px;gap:12px;flex-wrap:wrap}
+.vh h3{font:400 38px/1 var(--tw);margin:0}
+.chips{display:flex;gap:6px}.chips span{font:12px var(--mono);border:1px solid var(--line);padding:5px 10px;background:var(--card)}.chips span.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tot{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;margin-top:20px}
+.hero{font:400 clamp(44px,6vw,64px)/1 var(--tw)}.hero small{font:14px var(--mono);color:var(--mut);display:block;margin-top:8px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.stats div{border-top:1px solid var(--line);padding-top:6px;font:12px var(--mono);color:var(--mut)}.stats b{display:block;font:300 22px Inter;color:var(--ink)}
+.subj div{display:grid;grid-template-columns:84px minmax(0,1fr) 64px;gap:10px;align-items:center;font:13px var(--mono);margin-bottom:9px}
+.subj i{display:block;height:12px;background:var(--ink)}.subj span:last-child{text-align:right;white-space:nowrap}
+.subj i.g{background:var(--mut)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:130px;margin-top:22px;border-bottom:1px solid var(--ink)}
+.week div{display:flex;flex-direction:column-reverse;height:100%}
+.week i{display:block;background:var(--ink)}.week i:nth-child(2){background:#5c5c5a}.week i:nth-child(3){background:#a9a8a2}
+.wl{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;font:11px var(--mono);color:var(--mut);text-align:center;margin-top:4px}
+.log{margin-top:22px}.log div{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.log small{font:12px var(--mono);color:var(--mut)}.log span{font:13px var(--mono);white-space:nowrap}
+.est{font:12px var(--mono);color:var(--mut)}
+.q{margin-top:64px;border-top:1px solid var(--ink);padding-top:22px}
+.q h2{font:400 28px var(--tw);margin:0 0 14px}
+.q ol{padding-left:22px;max-width:70ch}.q li{margin-bottom:12px}.q li b{font-weight:500}
+@media(max-width:860px){.frame{grid-template-columns:minmax(0,1fr)}.tot{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.desk{padding:14px}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <h1>45/space · timing</h1>
+ <p class="lede">Five frames: start a timer from any task, keep it running while you work, get a receipt when you stop, and see where your time went. Sample data throughout.</p>
+
+ <!-- 1 -->
+ <section class="frame">
+  <div class="stage">
+   <div class="phone">
+    <p class="mini">Today</p>
+    <div class="slip">
+     <h3><span>*</span>today<span>*</span></h3><p class="sub">3 to do · 1 h 10 min timed today</p>
+     <div class="tk"><span class="cb"></span><div><b>Data analysis</b><small>↳ Physics IA · 25 min so far</small></div><div class="r"><span class="tg">physics</span><span class="play ring"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg></span></div></div>
+     <div class="tk"><span class="cb"></span><div><b>Math problem set 4</b><small>due in 2 days</small></div><div class="r"><span class="tg">math</span><span class="play"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg></span></div></div>
+     <div class="tk"><span class="cb"></span><div><b>Chinese essay</b><small>due Mon</small></div><div class="r"><span class="tg">chinese</span><span class="play"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg></span></div></div>
+    </div>
+    <div class="dock"><i class="o"></i><i class="o"></i><i class="a"></i><i class="o"></i><i class="o"></i></div>
+   </div>
+  </div>
+  <aside><span class="num">1 · start</span><h2>A ▶ on every task</h2>
+   <p>A small round play button sits at the right of each task: on Today, Plan, Deadlines, Subjects and Core.</p>
+   <ul><li>Tap it and the timer starts. The time goes to that task and its subject.</li><li>Steps count toward their parent: timing “Data analysis” counts for the Physics IA.</li><li>Under the title you see time already spent, e.g. “25 min so far”.</li></ul></aside>
+ </section>
+
+ <!-- 2 -->
+ <section class="frame">
+  <div class="stage">
+   <div class="phone">
+    <p class="mini">Today, while timing</p>
+    <div class="slip">
+     <h3><span>*</span>today<span>*</span></h3><p class="sub">3 to do · 1 h 10 min timed today</p>
+     <div class="tk on"><span class="cb"></span><div><b>Math problem set 4</b><small>timing now</small></div><div class="r"><span class="live">24:13</span><span class="play"><svg viewBox="0 0 10 10"><rect x="2" y="2" width="6" height="6"/></svg></span></div></div>
+     <div class="tk"><span class="cb"></span><div><b>Data analysis</b><small>↳ Physics IA · 25 min so far</small></div><div class="r"><span class="tg">physics</span><span class="play"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg></span></div></div>
+     <div class="tk"><span class="cb"></span><div><b>Chinese essay</b><small>due Mon</small></div><div class="r"><span class="tg">chinese</span><span class="play"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg></span></div></div>
+    </div>
+    <div class="bar"><span class="dot"></span><span class="t">24:13</span><span class="n">Math problem set 4</span><button aria-label="Pause">❚❚</button><button aria-label="Stop">■</button></div>
+    <div class="dock"><i class="o"></i><i class="o"></i><i class="a"></i><i class="o"></i><i class="o"></i></div>
+   </div>
+  </div>
+  <aside><span class="num">2 · running</span><h2>A timer bar above the dock</h2>
+   <p>The running task turns black and ticks. A black bar floats above the dock on every page, so you can still look at Plan or Library while it runs.</p>
+   <ul><li>Pause for a break, stop when you're done.</li><li>It keeps counting if you close the page or lock your phone, because it saves the start time. Open it on your Mac and the same timer is running there.</li><li>Starting another task stops the first one and saves its time.</li></ul></aside>
+ </section>
+
+ <!-- 3 -->
+ <section class="frame">
+  <div class="stage">
+   <div class="phone" style="background:var(--soft)">
+    <div class="receipt">
+     <h4>* nice work *</h4>
+     <div style="text-align:center">Math problem set 4</div>
+     <div class="big">42 min</div>
+     <div style="text-align:center;color:#8b8a86">16:05 → 16:47</div>
+     <div class="row"><span>math today</span><span>1 h 20 min</span></div>
+     <div class="row"><span>all today</span><span>2 h 32 min</span></div>
+     <div class="row"><span>this task</span><span>1 h 07 min</span></div>
+     <span class="stamp">TIMED</span>
+     <div class="btns"><span class="p">mark done</span><span>keep open</span></div>
+    </div>
+   </div>
+  </div>
+  <aside><span class="num">3 · stop</span><h2>A receipt when you stop</h2>
+   <p>This is the satisfying part: a little printed receipt with how long you just worked, from when to when, and today's totals.</p>
+   <ul><li><b>Mark done</b> ticks the task off (and in Notion). <b>Keep open</b> just saves the time.</li><li>Under 1 minute? Nothing is saved, so a mis-tap doesn't count.</li><li>The time-from line can be edited if you forgot to stop.</li></ul></aside>
+ </section>
+
+ <!-- 4 -->
+ <section class="frame">
+  <div class="stage">
+   <div class="desk">
+    <div class="vh"><div><h3>Time</h3><p class="est" style="margin:6px 0 0">Where your study time went.</p></div><div class="chips"><span>today</span><span class="on">week</span><span>month</span><span>term</span></div></div>
+    <div class="tot">
+     <div>
+      <div class="hero">11 h 40 min<small>this week · Mon 7 – Sun 13 Dec</small></div>
+      <div class="stats"><div><b>16</b>sessions</div><div><b>44 min</b>average</div><div><b>1 h 32</b>longest</div></div>
+      <div class="week">
+       <div><i style="height:30%"></i><i style="height:10%"></i></div><div><i style="height:42%"></i><i style="height:18%"></i><i style="height:8%"></i></div><div><i style="height:20%"></i><i style="height:22%"></i></div>
+       <div><i style="height:52%"></i><i style="height:12%"></i><i style="height:14%"></i></div><div><i style="height:26%"></i></div><div><i style="height:12%"></i><i style="height:30%"></i></div><div></div>
+      </div>
+      <div class="wl"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+     </div>
+     <div class="subj">
+      <div><span>math</span><i style="width:100%"></i><span>3 h 20</span></div>
+      <div><span>physics</span><i style="width:80%"></i><span>2 h 40</span></div>
+      <div><span>cs</span><i style="width:60%"></i><span>2 h 00</span></div>
+      <div><span>economics</span><i style="width:35%"></i><span>1 h 10</span></div>
+      <div><span>english</span><i style="width:27%"></i><span>55 min</span></div>
+      <div><span>chinese</span><i style="width:20%"></i><span>40 min</span></div>
+      <div><span>core</span><i style="width:16%"></i><span>32 min</span></div>
+      <div><span>life</span><i class="g" style="width:7%"></i><span>23 min</span></div>
+     </div>
+    </div>
+    <div class="log"><span class="est">Recent sessions</span>
+     <div><small>Tue 16:05</small><span style="font:inherit">Math problem set 4</span><span>42 min</span></div>
+     <div><small>Tue 14:10</small><span style="font:inherit">Data analysis <small>· Physics IA</small></span><span>25 min</span></div>
+     <div><small>Mon 19:30</small><span style="font:inherit">CS: recursion worksheet</span><span>1 h 32</span></div>
+    </div>
+   </div>
+  </div>
+  <aside><span class="num">4 · new section</span><h2>Time</h2>
+   <p>A new page in the side nav and dock. Big total for the week, then a bar per subject and a day-by-day column chart, stacked by subject.</p>
+   <ul><li>Switch between today, week, month and term.</li><li>Sessions, average length and longest focus, for the satisfaction.</li><li>A list of recent sessions you can tap to fix or delete.</li><li>Each subject card in Subjects also shows its week's time.</li><li>No goals or targets unless you ask for them.</li></ul></aside>
+ </section>
+
+ <!-- 5 -->
+ <section class="frame">
+  <div class="stage">
+   <div class="desk" style="max-width:560px">
+    <p class="est" style="margin:0 0 8px">Task sheet · Physics IA: final report</p>
+    <div class="log" style="margin-top:0">
+     <div><small>effort</small><span style="font:inherit">Large</span><span></span></div>
+     <div><small>time spent</small><span style="font:inherit">3 h 05 min over 6 sessions</span><span></span></div>
+     <div><small>steps</small><span style="font:inherit">Data analysis 1 h 10 · Write conclusion 55 min · Proofread 1 h 00</span><span></span></div>
+     <div><small>add time</small><span style="font:inherit">+ log time I forgot to track</span><span></span></div>
+    </div>
+   </div>
+  </div>
+  <aside><span class="num">5 · details</span><h2>Time inside each task</h2>
+   <p>Opening a task shows how long it took in total, and per step.</p>
+   <ul><li>Add time by hand when you studied without the timer.</li><li>Over time you'll see how long a “Large” task really takes you, which helps when you plan do dates.</li></ul></aside>
+ </section>
+
+ <section class="q">
+  <h2>Questions before I build</h2>
+  <ol>
+   <li><b>Stopwatch or focus blocks?</b> A plain stopwatch (counts up, as drawn), or an option for focus blocks like 25 or 50 min with a soft chime at the end?</li>
+   <li><b>Put sessions on Google Calendar?</b> Each session could appear as a time block on your 45/space calendar, e.g. “⏱ Math problem set 4, 16:05–16:47”. Nice for looking back, but it fills the calendar.</li>
+   <li><b>Timing without a task?</b> Sometimes you just “study Physics”. Want a quick start from the Time page where you only pick a subject?</li>
+   <li><b>Section name:</b> “Time”, “Hours” or “Log”?</li>
+  </ol>
+ </section>
+</div>
+</body>
+</html>
