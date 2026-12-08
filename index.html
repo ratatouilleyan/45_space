@@ -745,25 +745,39 @@ $('#pick').onclick=()=>fi.click();$('#unpick').onclick=()=>{setPending(null);ren
 drop.addEventListener('drop',e=>{const f=e.dataTransfer?.files?.[0];if(f)setPending(f)});
 
 /* ---------- scan Drive for files added outside the app ---------- */
+const hiddenName=n=>/^\.|^~\$|^__pycache__$|^node_modules$|^\.?venv$|\.worktrees$|^Icon\r?$/i.test(n);
+const skipFile=n=>hiddenName(n)||SKIPEXT.has(ext(n));
+async function listAll(q){const out=[];let tok='';for(let n=0;n<300;n++){const p=await call(DRIVE,'search_files',{query:q,excludeContentSnippets:true,pageSize:100,...(tok?{pageToken:tok}:{})});out.push(...(p.files||[]));tok=p.nextPageToken||'';if(!tok)break}return out}
+const matchSubj=n=>GROUPS.find(g=>g.toLowerCase()===String(n).trim().toLowerCase())||guessSubj(n);
 $('#scanBtn').onclick=async()=>{if(!col||!mcp){toast('Open 45/space on claude.ai to scan Drive');return}
- const b=$('#scanBtn');b.disabled=true;b.textContent='scanning…';
- try{const root=await rootId();const all=[];let tok='';
-  for(let n=0;n<40;n++){const p=await call(DRIVE,'search_files',{query:`'${root}' in ancestors and trashed = false`,excludeContentSnippets:true,pageSize:100,...(tok?{pageToken:tok}:{})});
-   all.push(...(p.files||[]));tok=p.nextPageToken||'';if(!tok)break}
-  const folders={};for(const f of all)if(f.mimeType===FOLDER)folders[f.id]=f;
-  const known=new Set(items.map(i=>i.driveId).filter(Boolean)),byName=new Set(items.map(i=>(i.fileName||'')+'|'+(i.fileSize||0)));let added=0;
-  for(const f of all){if(f.mimeType===FOLDER||known.has(f.id))continue;const name=f.title||f.name||'Untitled';
-   if(SKIPEXT.has(ext(name))||byName.has(name+'|'+(+f.fileSize||0)))continue;
-   const chain=[];let pid=f.parentId;for(let k=0;k<10&&pid&&pid!==root&&folders[pid];k++){chain.unshift(folders[pid].title);pid=folders[pid].parentId}
-   const top=chain[0]||'';const topic=GROUPS.find(g=>g.toLowerCase()===top.toLowerCase())||guessSubj(chain.join('/')+'/'+name)||'Life';
-   await col.doc().set({title:name.replace(/\.[^.]+$/,''),url:'',urlKey:'',topic,type:KIND[ext(name)]||(String(f.mimeType).includes('google-apps')?'Notes':'Other'),where:'Google Drive',tags:chain.slice(1,3),notes:'',
-    fileName:name,fileSize:+f.fileSize||0,hash:'',assetId:'',driveId:f.id,driveUrl:f.viewUrl||`https://drive.google.com/file/d/${f.id}/view`,folderId:f.parentId||'',created:Date.now(),updated:Date.now()});added++}
-  toast(added?`Found ${added} new file${added===1?'':'s'} in Drive › 45/space`:'Nothing new in Drive › 45/space');
+ const b=$('#scanBtn');b.disabled=true;const prog=m=>b.textContent=m;prog('scanning…');
+ try{const root=await rootId();
+  // 1. walk folders; a folder's subject is its own name if it names one, else its parent's
+  const fol=[{id:root,topic:'',chain:[]}],queue=[fol[0]];
+  while(queue.length){const f=queue.shift();prog(`folders… ${fol.length}`);
+   for(const c of await listAll(`parentId = '${f.id}' and mimeType = '${FOLDER}' and trashed = false`)){if(hiddenName(c.title||''))continue;
+    const x={id:c.id,topic:matchSubj(c.title)||f.topic,chain:[...f.chain,c.title]};fol.push(x);queue.push(x)}}
+  // 2. files in each folder
+  const known=new Map(items.filter(i=>i.driveId).map(i=>[i.driveId,i])),byName=new Set(items.map(i=>(i.fileName||'')+'|'+(i.fileSize||0)));
+  let added=0,fixed=0,done=0;
+  for(const f of fol){prog(`files… ${++done}/${fol.length}`);
+   for(const d of await listAll(`parentId = '${f.id}' and mimeType != '${FOLDER}' and trashed = false`)){const name=d.title||d.name||'Untitled';
+    const old=known.get(d.id);
+    if(skipFile(name)){if(old){await col.doc(old.id).delete().catch(()=>{});fixed++}continue}
+    const topic=f.topic||guessSubj(name)||'Life';
+    if(old){if(old.topic!==topic){await col.doc(old.id).update({topic,folderId:d.parentId||'',updated:Date.now()}).catch(()=>{});fixed++}continue}
+    if(byName.has(name+'|'+(+d.fileSize||0)))continue;
+    await col.doc().set({title:name.replace(/\.[^.]+$/,''),url:'',urlKey:'',topic,type:KIND[ext(name)]||(String(d.mimeType).includes('google-apps')?'Notes':'Other'),where:'Google Drive',
+     tags:f.chain.filter(n=>!matchSubj(n)).slice(-2),notes:'',fileName:name,fileSize:+d.fileSize||0,hash:'',assetId:'',driveId:d.id,driveUrl:d.viewUrl||`https://drive.google.com/file/d/${d.id}/view`,folderId:d.parentId||'',created:Date.now(),updated:Date.now()});
+    known.set(d.id,{topic});added++}}
+  // 3. drop hidden or Python files a previous scan let in
+  for(const i of items)if(i.fileName&&skipFile(i.fileName)&&known.has(i.driveId)){await col.doc(i.id).delete().catch(()=>{});fixed++}
+  toast(added||fixed?`Scan done: ${added} new · ${fixed} fixed`:'Nothing new in Drive › 45/space');
  }catch(e){toast(connMsg(DRIVE,e))}
  b.disabled=false;b.textContent='Scan Drive'};
 
 /* ---------- bulk folder upload ---------- */
-const SKIPPATH=/(^|\/)(\.[^/]*|__pycache__|node_modules|venv|\.venv|env)(\/|$)/i,SKIPEXT=new Set(['py','pyc','pyo','ipynb','ds_store','tmp','lnk']);
+const SKIPPATH=/(^|\/)(\.[^/]*|__pycache__|node_modules|venv|\.venv|env|[^/]*\.worktrees)(\/|$)/i,SKIPEXT=new Set(['py','pyc','pyo','ipynb','ds_store','tmp','lnk']);
 function guessSubj(p){p=p.toLowerCase();
  for(const [re,k] of [[/math|calc|stat|aa ?hl/,'Math'],[/comp|(^|[^a-z])cs([^a-z]|$)|program|coding/,'CS'],[/phys/,'Physics'],[/english|lang.?lit|(^|[^a-z])eng([^a-z]|$)/,'English'],[/chinese|中文|语文|mandarin|(^|[^a-z])chi([^a-z]|$)/,'Chinese'],[/econ/,'Economics'],[/(^|[^a-z])(ee|tok|cas)([^a-z]|$)|extended essay|theory of knowledge/,'Core']])if(re.test(p))return k;return''}
 let bulk=null,bulkBusy=false;
