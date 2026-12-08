@@ -252,6 +252,8 @@ input[type=search]::-webkit-search-cancel-button{filter:grayscale(1)}
     <input id="q" type="search" autocomplete="off" placeholder="type a title or topic, or paste a link" aria-label="Title, topic or link to check">
     <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose a file to check">drop a file here · or tap to choose one</div>
     <input id="fileIn" type="file" class="hidden">
+    <input id="dirIn" type="file" class="hidden" webkitdirectory multiple>
+    <p style="text-align:center;margin:12px 0 0"><button class="btn sm" id="bulkBtn" style="color:#141414;border-color:#141414">Upload a whole folder</button></p>
     <div id="res" aria-live="polite"></div>
    </div>
    <div class="row" style="margin-bottom:6px"><input id="search" type="search" placeholder="Search titles, tags, notes" aria-label="Search library" style="flex:2;min-width:200px"><select id="subjF" aria-label="Filter by subject" style="flex:1;min-width:150px"></select></div>
@@ -281,6 +283,18 @@ input[type=search]::-webkit-search-cancel-button{filter:grayscale(1)}
    </div>
    <div class="full"><div id="tWarn" class="warn hidden"></div><div class="row" style="margin-top:4px"><button class="btn pri" type="submit" id="tSave">Save</button><button type="button" class="btn ghost hidden" id="tDel" style="color:var(--bad);border-color:var(--line)">Delete</button></div></div>
   </form>
+ </div>
+</div>
+
+<!-- BULK SHEET -->
+<div class="sheet hidden" id="bSheet" role="dialog" aria-modal="true" aria-labelledby="bH">
+ <div class="in">
+  <div class="row" style="justify-content:space-between"><h2 id="bH">Upload a folder</h2><button class="btn ghost sm" data-close id="bClose">Close</button></div>
+  <p class="m" id="bSum" style="font-size:13px;margin:14px 0 4px"></p>
+  <p class="note-s" style="margin:0 0 10px">Each folder goes into a subject. Change any that guessed wrong.</p>
+  <div id="bGroups"></div>
+  <div class="row" style="margin-top:16px"><button class="btn pri" id="bGo">Upload</button><span class="m" id="bProg" style="font-size:13px"></span></div>
+  <div id="bLog" class="note-s" style="margin-top:10px;max-height:160px;overflow:auto"></div>
  </div>
 </div>
 
@@ -729,6 +743,39 @@ $('#pick').onclick=()=>fi.click();$('#unpick').onclick=()=>{setPending(null);ren
 ['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('on')}));
 ['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('on')}));
 drop.addEventListener('drop',e=>{const f=e.dataTransfer?.files?.[0];if(f)setPending(f)});
+
+/* ---------- bulk folder upload ---------- */
+const SKIPPATH=/(^|\/)(\.[^/]*|__pycache__|node_modules|venv|\.venv|env)(\/|$)/i,SKIPEXT=new Set(['py','pyc','pyo','ipynb','ds_store','tmp','lnk']);
+function guessSubj(p){p=p.toLowerCase();
+ for(const [re,k] of [[/math|calc|stat|aa ?hl/,'Math'],[/comp|(^|[^a-z])cs([^a-z]|$)|program|coding/,'CS'],[/phys/,'Physics'],[/english|lang.?lit|(^|[^a-z])eng([^a-z]|$)/,'English'],[/chinese|中文|语文|mandarin|(^|[^a-z])chi([^a-z]|$)/,'Chinese'],[/econ/,'Economics'],[/(^|[^a-z])(ee|tok|cas)([^a-z]|$)|extended essay|theory of knowledge/,'Core']])if(re.test(p))return k;return''}
+let bulk=null,bulkBusy=false;
+$('#bulkBtn').onclick=()=>$('#dirIn').click();
+$('#dirIn').onchange=async()=>{const all=[...$('#dirIn').files];$('#dirIn').value='';if(!all.length)return;
+ let py=0,junk=0;const files=[];
+ for(const f of all){const path=f.webkitRelativePath||f.name;const e=ext(f.name);
+  if(SKIPEXT.has(e)||f.name==='.DS_Store'){if(['py','pyc','pyo','ipynb'].includes(e))py++;else junk++;continue}
+  if(SKIPPATH.test(path.split('/').slice(1).join('/'))){junk++;continue}
+  const parts=path.split('/');const group=parts.length>2?parts[1]:'(loose files)';
+  files.push({file:f,path,group,sub:parts.slice(2,-1)})}
+ const groups={};for(const x of files){(groups[x.group]??={n:0,subj:guessSubj(x.group)||guessSubj(x.path)||'Life'}).n++}
+ bulk={files,groups,py,junk};
+ $('#bSum').textContent=`${files.length} files to upload · ${py} Python file${py===1?'':'s'} skipped${junk?` · ${junk} system files skipped`:''}`;
+ $('#bGroups').innerHTML=Object.entries(groups).sort().map(([g,v])=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:8px 0;flex-wrap:nowrap"><span class="m" style="font-size:14px">${esc(g)} <span class="mut">· ${v.n}</span></span><select data-g="${esc(g)}" style="max-width:170px">${GROUPS.map(k=>`<option${k===v.subj?' selected':''}>${k}</option>`).join('')}</select></div>`).join('');
+ $('#bProg').textContent='';$('#bLog').innerHTML='';$('#bGo').disabled=!files.length;$('#bGo').textContent='Upload';
+ lastFocus=document.activeElement;$('#bSheet').classList.remove('hidden')};
+$('#bGroups').addEventListener('change',e=>{const s=e.target.closest('select');if(s&&bulk)bulk.groups[s.dataset.g].subj=s.value});
+$('#bGo').onclick=async()=>{if(!bulk||bulkBusy)return;if(!col||!mcp){toast('Open 45/space on claude.ai to upload');return}
+ bulkBusy=true;const go=$('#bGo');go.disabled=true;const log=m=>$('#bLog').insertAdjacentHTML('beforeend',`<div>${esc(m)}</div>`);
+ const seen=new Set(items.map(i=>i.hash).filter(Boolean));let ok=0,dup=0,big=0,bad=0,i=0;
+ for(const x of bulk.files){i++;$('#bProg').textContent=`${i} of ${bulk.files.length}…`;const f=x.file,topic=bulk.groups[x.group].subj;
+  try{if(f.size>MAXF){big++;log(`too big (over 16 MB): ${x.path}`);continue}
+   const h=await sha(f);if(h&&seen.has(h)){dup++;continue}
+   const folder=await topicFolder(topic);const up=await uploadToDrive(f,folder);if(h)seen.add(h);
+   await col.doc().set({title:f.name.replace(/\.[^.]+$/,''),url:'',urlKey:'',topic,type:KIND[ext(f.name)]||'Other',where:'Google Drive',tags:x.sub.slice(-2),notes:'from '+x.path,
+    fileName:f.name,fileSize:f.size,hash:h||'',assetId:'',driveId:up.id,driveUrl:up.url,folderId:folder,created:Date.now(),updated:Date.now()});ok++}
+  catch(e){bad++;log(`failed: ${x.path} (${e?.message||e?.code||'error'})`);if(['server_not_connected','needs_reauth','approval_required'].includes(e?.code)){log(connMsg(DRIVE,e));break}}}
+ $('#bProg').textContent=`Done: ${ok} uploaded${dup?` · ${dup} already saved`:''}${big?` · ${big} too big`:''}${bad?` · ${bad} failed`:''}`;
+ go.textContent='Done';bulkBusy=false;bulk=null;toast(`Uploaded ${ok} file${ok===1?'':'s'} to Drive › 45/space`)};
 
 /* ---------- boot ---------- */
 go(location.hash.slice(1)||'today');
