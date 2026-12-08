@@ -3,566 +3,747 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Learning Library</title>
-<meta name="claude:search" content="A personal library for learning materials that works on a laptop and a phone. Drop in a file or paste a title or link and it checks whether you already saved it, then uploads it to Google Drive into a folder per topic. A black, white and grey scrapbook collage hero with halftone prints, a polaroid and a typed check slip, then a grey 3D map of topics as towers, small stat cards and a searchable catalog, like a personal portfolio or card catalog.">
+<title>45/space</title>
+<meta name="claude:search" content="An IB study manager called 45/space in a black, white and grey paper collage style. Today shows a typed to-do slip, the next deadline and calendar events; Plan is a week board of do dates; Deadlines lists what is due; Subjects, Core and Library hold coursework and saved materials. It syncs tasks with Notion and Google Calendar, like a student planner or bullet journal.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Homemade+Apple&family=Inter:wght@200;300;400;500&family=Courier+Prime&display=swap" rel="stylesheet">
 <style>
-/* VOICE: quiet, personal, editorial; a scrapbook you keep for yourself.
-   IDEA: a study collage on a desk: taped halftone prints, a polaroid, a framed note, and a typed slip asking "have I saved this?".
-   PICTURE: the collage hero with the white check slip at its centre; below, a grey isometric city where each topic is a tower.
-   COLOUR and TYPE: black, white and greys on off-white paper; Special Elite typewriter, Homemade Apple script, Inter light tracked caps, Courier Prime details.
-   LAYOUT: side navigation with Chinese labels and a clock, collage centre, Swiss grid overview, hairline catalog, floating dock. */
+/* VOICE: quiet, personal, editorial; a scrapbook planner that lowers stress.
+   IDEA: a study desk collage: a typed to-do slip, a polaroid of the date, a framed note with the next deadline.
+   PICTURE: the Today collage; other views are typed paper sheets on the same desk.
+   COLOUR and TYPE: black, white and greys on off-white paper; Special Elite, Homemade Apple, Inter light tracked caps, Courier Prime.
+   LAYOUT: side navigation and sync status, one view at a time, floating dock, add sheet. */
 :root{color-scheme:light dark;
 --paper:light-dark(#faf9f6,#0f0f0f);--card:light-dark(#ffffff,#181818);--ink:light-dark(#141414,#ededeb);--mut:light-dark(#8b8a86,#8f8e8a);
---line:light-dark(#e6e4df,#2a2a2a);--acc:var(--ink);--soft:light-dark(#efeee9,#222);
+--line:light-dark(#e6e4df,#2a2a2a);--soft:light-dark(#efeee9,#222);
 --t1:light-dark(#f4f3ef,#3a3a3a);--t2:light-dark(#d9d8d3,#2c2c2c);--t3:light-dark(#c2c1bb,#222);--g2:light-dark(#efeee9,#1b1b1b);--g3:light-dark(#e2e1db,#141414);
 --bad:light-dark(#9b1c1c,#ff8a80);--mono:"Courier Prime",ui-monospace,monospace;--tw:"Special Elite","Courier Prime",monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
-.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
-.wrap{max-width:1180px;margin:0 auto}
-.lbl{font:400 12px/1.4 Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--ink)}
-.lbl small,.side small{font-size:11px;letter-spacing:.04em;color:var(--mut);margin-left:6px;text-transform:none}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:100px}
 button,input,select,textarea{font:inherit;color:inherit}
-input,select,textarea{font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:11px 13px;width:100%;min-height:44px}
+input,select,textarea{font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:3px;padding:10px 12px;width:100%;min-height:44px}
+input[type=search]::-webkit-search-cancel-button{filter:grayscale(1)}
 :focus-visible{outline:1.5px solid var(--ink);outline-offset:2px}
-.btn{min-height:44px;padding:0 18px;border-radius:2px;border:1px solid var(--ink);background:transparent;font:400 13px Inter;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
-.btn.pri{background:var(--ink);color:var(--paper)}
-.btn.ghost{border-color:transparent}
 .hidden{display:none!important}
-/* hero collage */
-.hero{position:relative;display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;padding:64px max(4vw,16px) 56px;min-height:clamp(660px,94vh,880px)}
-.side{display:flex;flex-direction:column;gap:30px;padding-top:12px}
-.side a,.side button{font:300 14px Inter;letter-spacing:.24em;text-transform:uppercase;color:var(--ink);text-decoration:none;background:none;border:0;padding:0;text-align:left;cursor:pointer}
-.side a:hover,.side button:hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
-.side .star{font:28px var(--tw);color:var(--mut);margin-top:-6px}
-.clock{position:absolute;top:28px;right:max(4vw,16px);text-align:center;color:var(--mut)}
-.clock svg{width:58px;height:58px;display:block;margin:0 auto 6px}
-.clock span{font:10px Inter;letter-spacing:.2em}
+.lbl{font:400 11px/1.4 Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase}
+.mut{color:var(--mut)}.m{font-family:var(--mono)}.tw{font-family:var(--tw)}
+.btn{min-height:42px;padding:0 16px;border-radius:2px;border:1px solid var(--ink);background:transparent;font:400 12px Inter;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--ink);color:var(--paper)}.btn.sm{min-height:34px;padding:0 10px;font-size:11px}
+.btn.ghost{border-color:var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.layout{display:grid;grid-template-columns:190px minmax(0,1fr);gap:28px;padding:52px max(4vw,16px) 40px;max-width:1440px;margin:0 auto}
+.side{position:sticky;top:40px;align-self:start;display:flex;flex-direction:column;gap:24px}
+.side .brand{font:400 22px var(--tw);text-decoration:none;color:var(--ink);margin-bottom:8px}
+.side a.v{font:300 13px Inter;letter-spacing:.26em;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.side a.v[aria-current=page]{font-weight:500;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+.side a.v:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+#sync{font:12px var(--mono);color:var(--mut);margin-top:10px}
+.view{display:none}.view.on{display:block}
+.vh{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--ink);padding-bottom:14px;margin-bottom:20px}
+.vh h2{font:400 clamp(34px,4vw,48px)/1 var(--tw);margin:0}
+.vh p{margin:6px 0 0;font:13px var(--mono);color:var(--mut)}
+.paper{background:var(--card);border:1px solid var(--line);box-shadow:0 10px 26px rgba(0,0,0,.05);padding:18px}
+.empty{padding:30px 16px;text-align:center;color:var(--mut);font:14px var(--mono)}
+/* today collage */
+.clock{position:absolute;top:0;left:60%;text-align:center;color:var(--mut)}
+.clock svg{width:56px;height:56px;display:block;margin:0 auto 6px}.clock span{font:10px Inter;letter-spacing:.2em}
 .collage{position:relative;min-height:720px}
 .c{position:absolute;box-shadow:0 12px 26px rgba(0,0,0,.08)}
-.tape{position:absolute;width:74px;height:22px;background:rgba(214,211,202,.72);top:-11px;left:calc(50% - 37px);transform:rotate(-5deg);box-shadow:none;z-index:2}
-.ht{background:#e8e7e2;overflow:hidden}
+.tape{position:absolute;width:74px;height:22px;background:rgba(214,211,202,.72);top:-11px;left:calc(50% - 37px);transform:rotate(-5deg);z-index:2}
+.ht{background:#e8e7e2;overflow:hidden;margin:0}
 .ht::before,.ht::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,#161616 1.05px,transparent 1.5px) 0 0/5px 5px}
-.ht1{left:0;top:9%;width:210px;height:250px;transform:rotate(-4deg)}
+.ht1{left:0;top:8%;width:200px;height:240px;transform:rotate(-4deg)}
 .ht1::before{-webkit-mask:radial-gradient(circle at 48% 36%,#000 0 26%,rgba(0,0,0,.55) 34%,transparent 46%);mask:radial-gradient(circle at 48% 36%,#000 0 26%,rgba(0,0,0,.55) 34%,transparent 46%)}
 .ht1::after{-webkit-mask:linear-gradient(transparent 66%,rgba(0,0,0,.5) 74%,#000 92%);mask:linear-gradient(transparent 66%,rgba(0,0,0,.5) 74%,#000 92%)}
-.ht2{left:20%;top:0;width:250px;height:180px;transform:rotate(2deg);background:#efeeea}
-.ht2::before{-webkit-mask:repeating-linear-gradient(97deg,#000 0 5px,transparent 5px 19px),linear-gradient(#000,transparent);-webkit-mask-composite:source-in;mask:repeating-linear-gradient(97deg,#000 0 5px,transparent 5px 19px) intersect,linear-gradient(#000 20%,transparent 95%)}
-.ht2::after{display:none}
-.pol{right:13%;top:5%;width:180px;background:#fff;padding:12px 12px 42px;transform:rotate(5deg);color:#141414}
-.pol div{background:#ecebe6;aspect-ratio:1;display:grid;place-items:center;font:200 64px/1 Inter;letter-spacing:-.04em}
+.pol{right:5%;top:2%;width:170px;background:#fff;padding:12px 12px 40px;transform:rotate(5deg);color:#141414}
+.pol div{background:#ecebe6;aspect-ratio:1;display:grid;place-items:center;font:200 44px/1 Inter;letter-spacing:-.02em}
 .pol span{position:absolute;left:0;right:0;bottom:12px;text-align:center;font:15px var(--tw);color:#333}
-.note{right:0;top:60%;background:#141414;padding:10px;transform:rotate(-2deg)}
-.note div{background:#fff;color:#141414;padding:12px 18px;font:12px/1.6 var(--mono);text-align:center;width:230px}
-.recent{left:1%;top:62%;width:230px;background:#fff;color:#141414;padding:18px 18px 14px;transform:rotate(-1.5deg)}
-.recent ol{margin:10px 0 0;padding:0;list-style:none;font:13px/1.5 var(--mono)}
-.recent li{border-top:1px solid #eceae4;padding:6px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.recent .lbl{color:#141414}
-.script{position:absolute;right:9%;bottom:0;font:clamp(28px,3vw,40px)/1.2 "Homemade Apple",cursive;transform:rotate(-5deg)}
-.slip{position:absolute;left:50%;top:21%;transform:translateX(-50%);width:min(560px,100%);z-index:3;background:#fff;color:#141414;border:1px solid #eceae4;padding:26px 28px 22px;box-shadow:0 30px 60px rgba(0,0,0,.12)}
-.slip h1{font:400 clamp(30px,3.6vw,44px)/1.1 var(--tw);margin:0 0 6px;text-align:center}
+.note{right:0;top:58%;background:#141414;padding:10px;transform:rotate(-2deg);cursor:pointer;border:0;font:inherit;text-align:center}
+.note div{background:#fff;color:#141414;padding:12px 16px;font:12px/1.6 var(--mono);width:230px}
+.note b{font:400 15px/1.3 var(--tw);display:block;margin:3px 0}
+.cal{left:0;top:60%;width:240px;background:#fff;color:#141414;padding:16px 16px 12px;transform:rotate(-1.5deg)}
+.cal ol{margin:8px 0 0;padding:0;list-style:none;font:13px/1.5 var(--mono)}.cal li{border-top:1px solid #eceae4;padding:5px 0;display:flex;gap:8px}.cal li span{color:#8b8a86;flex:none;width:44px}
+.script{position:absolute;right:8%;bottom:0;font:clamp(28px,3vw,40px)/1.2 "Homemade Apple",cursive;transform:rotate(-5deg)}
+.slip{position:absolute;left:45%;top:15%;transform:translateX(-50%);width:min(520px,100%);z-index:3;background:#fff;color:#141414;border:1px solid #eceae4;padding:24px 26px 18px;box-shadow:0 30px 60px rgba(0,0,0,.12)}
+.slip h1{font:400 clamp(30px,3.6vw,42px)/1.1 var(--tw);margin:0 0 4px;text-align:center}
 .slip h1 span{color:#9a9994;font-size:.7em;vertical-align:.25em;margin:0 .25em}
-.slip .sub{font:12px/1.6 var(--mono);color:#77766f;text-align:center;margin:0 0 18px}
-.slip input{border:0;border-bottom:1px solid #141414;border-radius:0;background:transparent;color:#141414;padding:10px 2px;font:17px var(--mono)}
+.slip .sub{font:12px/1.6 var(--mono);color:#77766f;text-align:center;margin:0 0 12px}
+.quick{display:flex;gap:8px;margin-top:10px}.quick input{border:0;border-bottom:1px solid #141414;border-radius:0;background:transparent;color:#141414;font:15px var(--mono);padding:8px 2px;min-height:40px}
+.weekstrip{position:absolute;left:30%;right:30%;bottom:12%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;cursor:pointer;background:none;border:0;padding:0}
+.weekstrip div{border-top:1px solid var(--ink);padding-top:5px;text-align:center;font:11px var(--mono)}.weekstrip b{display:block;font:300 20px Inter}.weekstrip .now b{font-weight:500;text-decoration:underline}
+/* tasks */
+.tk{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:start;padding:9px 0;border-top:1px solid var(--line)}
+.slip .tk{border-color:#eceae4}
+.tk:first-child{border-top:0}
+.cb{width:18px;height:18px;border:1.5px solid currentColor;background:transparent;margin-top:3px;cursor:pointer;padding:0;display:grid;place-items:center;border-radius:0}
+.cb.on{background:currentColor}.cb.on::after{content:"";width:8px;height:4px;border:solid var(--paper);border-width:0 0 1.5px 1.5px;transform:rotate(-45deg) translate(1px,-1px)}
+.slip .cb.on::after{border-color:#fff}
+.tk .tt{cursor:pointer}.tk .tt b{font-weight:400}.tk.done .tt b{text-decoration:line-through;color:var(--mut)}
+.tk small{display:block;font:12px var(--mono);color:var(--mut)}
+.tg{font:11px var(--mono);background:var(--soft);padding:2px 7px;white-space:nowrap}
+.slip .tg{background:#efeee9}
+.tk .r{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.dots{font:12px var(--mono);letter-spacing:2px;color:var(--mut)}
+/* plan */
+.board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.day{border-top:1px solid var(--ink);padding-top:8px;min-height:260px;display:flex;flex-direction:column;gap:6px}
+.day h4{margin:0 0 4px;font:400 11px Inter;letter-spacing:.2em;text-transform:uppercase;display:flex;justify-content:space-between}
+.day h4 span{font:12px var(--mono);letter-spacing:0;color:var(--mut)}
+.day.now h4{font-weight:500}.day.now{border-top-width:3px}
+.day.over,.tray.over{background:var(--soft)}
+.chip{background:var(--card);border:1px solid var(--line);padding:6px 8px;font:12px/1.35 var(--mono);cursor:grab;text-align:left;width:100%}
+.chip.due{background:var(--ink);color:var(--paper);border-color:var(--ink);cursor:pointer}
+.chip.done{opacity:.45;text-decoration:line-through}
+.chip i{font-style:normal;color:var(--mut);display:block;font-size:11px}.chip.due i{color:inherit;opacity:.7}
+.tray{margin-top:22px;padding:14px;border:1px dashed var(--line);display:flex;gap:8px;flex-wrap:wrap;min-height:70px}
+.tray .chip{width:auto;max-width:280px}
+.mover{position:fixed;z-index:25;background:var(--card);border:1px solid var(--ink);padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.18);width:250px}
+/* deadlines + subjects */
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.fchip{min-height:36px;padding:0 13px;border-radius:2px;border:1px solid var(--line);background:var(--card);font:13px var(--mono);cursor:pointer}
+.fchip[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.grp{margin-top:26px}.grp>.lbl{margin-bottom:6px;display:block}
+.subs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.sc{display:flex;flex-direction:column;justify-content:flex-start;cursor:pointer;text-align:left;font:inherit;color:inherit}.sc h3{font:400 22px var(--tw);margin:0}.sc .lv{font:11px Inter;letter-spacing:.2em;color:var(--mut)}
+.sc p{margin:8px 0 0;font:13px/1.6 var(--mono)}.sc[aria-pressed=true]{outline:1.5px solid var(--ink)}
+.bar{height:4px;background:var(--soft);margin-top:8px}.bar span{display:block;height:100%;background:var(--ink)}
+.fig{position:relative;min-height:320px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig g.t{cursor:pointer}
+#pill{position:absolute;transform:translate(-50%,-100%);background:var(--ink);color:var(--paper);font:12px var(--mono);padding:4px 9px;white-space:nowrap;pointer-events:none}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:20px}
+/* core */
+.core{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.core h3{font:400 24px var(--tw);margin:0 0 10px}
+.ms{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:8px;align-items:start;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
+.ms .plan{font:11px var(--mono);background:none;border:0;color:var(--mut);cursor:pointer;text-decoration:underline;padding:2px}
+.ms.done span{text-decoration:line-through;color:var(--mut)}
+.mb{display:block;text-align:center;text-decoration:none;margin-top:10px;padding:12px;font:13px var(--mono)}
+.mb.pri{background:var(--ink);color:var(--paper)}.mb.ghost{border:1px solid var(--ink);color:var(--ink)}
+/* library */
+.check{max-width:620px;margin:0 auto 26px;background:#fff;color:#141414;border:1px solid #eceae4;padding:24px 26px;box-shadow:0 24px 50px rgba(0,0,0,.08)}
+.check h3{font:400 clamp(26px,3vw,36px)/1.1 var(--tw);margin:0 0 12px;text-align:center}
+.check input{border:0;border-bottom:1px solid #141414;border-radius:0;background:transparent;color:#141414;padding:10px 2px;font:17px var(--mono)}
 .drop{margin-top:12px;border:1px dashed #bdbcb5;padding:13px;text-align:center;font:13px var(--mono);color:#66655f;cursor:pointer}
 .drop.on{background:#f4f3ef;border-color:#141414}
 #res:not(:empty){margin-top:16px;border-top:1px solid #eceae4;padding-top:12px}
 .verdict{font:15px var(--tw);display:flex;align-items:center;gap:8px}
-.verdict::before{content:"";width:9px;height:9px;border-radius:50%;border:1.5px solid #141414;flex:none}
-.verdict.dup::before{background:#141414}
+.verdict::before{content:"";width:9px;height:9px;border-radius:50%;border:1.5px solid #141414;flex:none}.verdict.dup::before{background:#141414}
 .hit{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #eceae4}
-.hit a{color:#141414;text-underline-offset:3px}.hit small{display:block;color:#8b8a86;font:12px var(--mono)}
-.why{font:12px var(--mono);background:#efeee9;color:#333;padding:3px 8px;white-space:nowrap}
-#res .btn{min-height:40px}#res .btn:not(.pri){color:#141414;border-color:#141414}#res .btn.pri{background:#141414;color:#fff}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-input[type=search]::-webkit-search-cancel-button{filter:grayscale(1)}
-.hit>div{flex:1}.why{flex:none}
-/* overview */
-.ov{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(20px,3vw,40px);align-items:stretch}
-.big{font:200 clamp(88px,14vw,168px)/.9 Inter,sans-serif;letter-spacing:-.05em;margin:18px 0 8px}
-.cap{font:15px var(--mono);max-width:30ch;color:var(--mut)}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
-.chip{min-height:38px;padding:0 14px;border-radius:2px;border:1px solid var(--line);background:var(--card);font:13px var(--mono);cursor:pointer;color:var(--ink)}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.chip b{font-weight:400;color:var(--mut);margin-left:6px}.chip[aria-pressed=true] b{color:inherit;opacity:.6}
-.panel{background:var(--card);border:1px solid var(--line);padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.04)}
-.fig{position:relative;min-height:360px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.fig g.t{cursor:pointer}.fig g.t:focus-visible{outline:none}.fig g.t:focus-visible polygon{stroke:var(--ink);stroke-width:1.5}
-#pill{position:absolute;transform:translate(-50%,-100%);background:var(--ink);color:var(--paper);font:12px var(--mono);padding:4px 9px;white-space:nowrap;pointer-events:none}
-.mapHead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
-.cards .panel{min-height:190px;display:flex;flex-direction:column}
-.num{font:300 34px/1.1 Inter;margin:10px 0 2px}.sm{font:12px var(--mono);color:var(--mut)}
-.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:auto;align-items:end;height:84px}
-.week div{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
-.week span{width:8px;background:var(--ink);min-height:6px}.week span.z{background:var(--soft)}
-.week em{font:11px var(--mono);font-style:normal;color:var(--mut)}
-.dots{display:grid;grid-template-columns:repeat(auto-fill,10px);gap:5px;margin-top:auto}
-.dots i{width:10px;height:10px;border-radius:50%;display:block}
-.legend{display:flex;gap:10px;flex-wrap:wrap;font:11px var(--mono);color:var(--mut);margin-top:10px}
-.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
-.meter{display:flex;height:8px;overflow:hidden;background:var(--soft);margin-top:auto}
-.meter span{height:100%}
-/* catalog */
-.libHead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px) minmax(0,170px) auto;gap:10px;align-items:end;border-bottom:1px solid var(--ink);padding-bottom:14px}
-.libHead h2{font:400 40px/1 var(--tw);margin:0}
-.it{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,150px) minmax(0,110px) minmax(0,110px) auto;gap:14px;align-items:start;padding:16px 0;border-bottom:1px solid var(--line)}
-.it h3{margin:0;font-size:17px;font-weight:400;line-height:1.35}
-.it h3 a{color:inherit;text-decoration:none;background:linear-gradient(var(--ink),var(--ink)) 0 100%/0 1px no-repeat;transition:background-size .25s}
-.it h3 a:hover{background-size:100% 1px}.it h3 a::after{content:" ↗";color:var(--mut);font-size:14px}
-.it .m{font:12px var(--mono);color:var(--mut);padding-top:3px}
-.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.tag{font:11px var(--mono);padding:2px 7px;background:var(--soft);color:var(--ink)}
-.notes{font-size:14px;color:var(--mut);margin:6px 0 0;white-space:pre-wrap}
-.acts{display:flex;gap:6px}.acts button{min-height:36px;padding:0 12px;border:1px solid var(--line);background:transparent;font:12px var(--mono);cursor:pointer}
-.acts .del{color:var(--bad)}
-.empty{padding:40px 20px;text-align:center;color:var(--mut);font:14px var(--mono)}
-/* sheet */
-.sheet{position:fixed;inset:0;z-index:20;background:rgba(250,249,246,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:grid;place-items:center;padding:16px}
-.sheet .in{width:min(720px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--card);border:1px solid var(--line);padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.14)}
-.sheet h2{font:400 32px/1 var(--tw);margin:0}
+.hit>div{flex:1}.hit a{color:#141414}.hit small{display:block;color:#8b8a86;font:12px var(--mono)}
+.why{flex:none;font:12px var(--mono);background:#efeee9;color:#333;padding:3px 8px;white-space:nowrap}
+#res .btn{color:#141414;border-color:#141414}#res .btn.pri{background:#141414;color:#fff}
+.it{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,130px) minmax(0,110px) minmax(0,110px) auto;gap:14px;align-items:start;padding:14px 0;border-bottom:1px solid var(--line)}
+.it h3{margin:0;font-size:16px;font-weight:400;line-height:1.35}.it h3 a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+.it .mm{font:12px var(--mono);color:var(--mut);padding-top:3px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.acts{display:flex;gap:6px}.acts button{min-height:34px;padding:0 10px;border:1px solid var(--line);background:transparent;font:12px var(--mono);cursor:pointer}.acts .del{color:var(--bad)}
+/* sheets */
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(250,249,246,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:grid;place-items:center;padding:16px}
+.sheet .in{width:min(720px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--card);border:1px solid var(--line);padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.14)}
+.sheet h2{font:400 30px/1 var(--tw);margin:0}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}.grid .full{grid-column:1/-1}
 .grid label>span,.fl{font:400 11px Inter;letter-spacing:.16em;text-transform:uppercase;display:block;margin-bottom:6px}
+.steps .st{display:grid;grid-template-columns:minmax(0,1fr) 150px 36px;gap:8px;margin-top:8px}
+.steps .st button{border:1px solid var(--line);background:none;cursor:pointer}
 .filebox{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border:1px dashed var(--line);font:13px var(--mono)}
 .note-s{font:12px var(--mono);color:var(--mut)}.warn{color:var(--bad);margin-top:8px;font-size:14px}
+.banner{border:1px solid var(--ink);padding:14px 16px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:22px;font:14px var(--mono)}
 /* dock */
 .dock{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:15;display:flex;gap:4px;padding:6px;background:#141414;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
-.dock button,.dock a{width:46px;height:46px;border-radius:10px;border:0;background:transparent;color:#bdbcb7;display:grid;place-items:center;cursor:pointer}
-.dock button:hover,.dock a:hover{background:#2a2a2a;color:#fff}.dock .add{background:#fff;color:#141414}
+.dock button{width:46px;height:46px;border-radius:10px;border:0;background:transparent;color:#bdbcb7;display:grid;place-items:center;cursor:pointer}
+.dock button:hover,.dock button[aria-current=page]{background:#2a2a2a;color:#fff}.dock .add{background:#fff;color:#141414}.dock .add:hover{background:#e8e7e2;color:#141414}
 .dock svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;font:13px var(--mono);opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;z-index:30}
 #toast.show{opacity:1}
-@media(prefers-reduced-motion:reduce){#toast,.it h3 a{transition:none}}
-@media(max-width:980px){.ht2{display:none}.recent{display:none}}
-@media(max-width:860px){.ov{grid-template-columns:minmax(0,1fr)}.libHead{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.libHead h2{grid-column:1/-1}
- .hero{grid-template-columns:minmax(0,1fr);padding-top:28px;min-height:0}.side{flex-direction:row;flex-wrap:wrap;gap:14px 22px;padding:0 90px 0 0}.side a,.side button{font-size:12px;letter-spacing:.18em}.side small{display:block;margin:2px 0 0}.side .star{display:none}
- .clock{top:22px}.clock svg{width:44px;height:44px}
- .collage{min-height:0;padding:150px 0 70px}.slip{position:relative;left:auto;top:auto;transform:none;margin:0 auto}
- .ht1{top:0;left:2%;width:130px;height:150px}.pol{top:34px;right:4%;width:130px;padding:9px 9px 32px}.pol div{font-size:44px}.pol span{font-size:12px;bottom:9px}
- .note{display:none}.script{bottom:10px;right:6%;font-size:26px}}
-@media(max-width:600px){.cards,.grid{grid-template-columns:minmax(0,1fr)}.it{grid-template-columns:minmax(0,1fr);gap:4px}.it .m{padding:0}.libHead{grid-template-columns:minmax(0,1fr)}.fig{min-height:300px}.slip{padding:22px 18px}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(max-width:1100px){.cal{display:none}.weekstrip{left:0;right:0}}
+@media(max-width:860px){
+ .layout{grid-template-columns:minmax(0,1fr);padding-top:22px;gap:18px}
+ .side{position:static;flex-direction:row;flex-wrap:wrap;gap:12px 18px;align-items:center}.side .brand{width:100%;margin:0}.side a.v{font-size:11px;letter-spacing:.18em}#sync{width:100%;margin:0}
+ .collage{min-height:0;padding:190px 0 90px;display:flex;flex-direction:column}.slip{order:1}.note{order:2;align-self:flex-start}.weekstrip{order:3}.slip{position:relative;left:auto;top:auto;transform:none;margin:0 auto}
+ .ht1{top:0;left:0;width:120px;height:140px}.pol{top:20px;right:6%;width:130px;padding:9px 9px 32px}.pol div{font-size:32px}.pol span{font-size:12px;bottom:9px}
+ .note{position:relative;top:auto;bottom:auto;right:auto;left:4px;display:block;margin-top:30px}.note div{width:210px}.script{bottom:0;font-size:24px}.clock{display:none}
+ .weekstrip{position:relative;left:auto;right:auto;bottom:auto;margin-top:24px;width:100%}
+ .board{grid-template-columns:repeat(7,minmax(150px,1fr));overflow-x:auto;padding-bottom:8px}
+ .subs,.core,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.it{grid-template-columns:minmax(0,1fr);gap:4px}.slip{padding:20px 16px}.steps .st{grid-template-columns:minmax(0,1fr) 130px 36px}}
 </style>
 </head>
 <body>
-<header class="hero" id="top">
+<div class="layout">
  <nav class="side" aria-label="Sections">
-  <a href="#top">Home<small>主页</small></a>
-  <a href="#overview">Topics<small>主题</small></a>
-  <a href="#library">Library<small>资料库</small></a>
-  <a id="navDrive" class="hidden" href="#" target="_blank" rel="noopener">Drive<small>云盘</small></a>
-  <button id="navAdd">Add<small>添加</small></button>
-  <span class="star" aria-hidden="true">*</span>
+  <a class="brand" href="#today">45/space</a>
+  <a class="v" href="#today" data-v="today">Today</a>
+  <a class="v" href="#plan" data-v="plan">Plan</a>
+  <a class="v" href="#deadlines" data-v="deadlines">Deadlines</a>
+  <a class="v" href="#subjects" data-v="subjects">Subjects</a>
+  <a class="v" href="#core" data-v="core">Core</a>
+  <a class="v" href="#library" data-v="library">Library</a>
+  <div id="sync">connecting…</div>
  </nav>
- <div class="clock" aria-hidden="true"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="28" fill="none" stroke="currentColor" stroke-width=".8" stroke-dasharray="1 5.2"/><line id="hH" x1="30" y1="30" x2="30" y2="17" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><line id="hM" x1="30" y1="30" x2="30" y2="9" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg><span id="date"></span></div>
- <div class="collage">
-  <figure class="c ht ht1" aria-hidden="true" style="margin:0"><span class="tape"></span></figure>
-  <figure class="c ht ht2" aria-hidden="true" style="margin:0"></figure>
-  <div class="c pol"><span class="tape"></span><div id="navCount">…</div><span>things saved</span></div>
-  <div class="c note" aria-hidden="true"><div>Dear me,<br>everything you study,<br>kept in one place.<br>Love, me</div></div>
-  <div class="c recent"><span class="lbl">Recently<small>最近添加</small></span><ol id="recent"><li>Nothing yet</li></ol></div>
-  <div class="slip">
-   <h1><span>*</span>have I saved this?<span>*</span></h1>
-   <p class="sub">check first, then file it away in Google Drive · 先查一查，再存进云盘</p>
-   <input id="q" type="search" autocomplete="off" placeholder="type a title or topic, or paste a link" aria-label="Title, topic or link to check">
-   <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose a file to check">drop a file here · or tap to choose one</div>
-   <input id="fileIn" type="file" class="hidden">
-   <div id="res" aria-live="polite"></div>
-  </div>
-  <div class="script" aria-hidden="true">My Library</div>
- </div>
-</header>
 
-<section class="band" id="overview">
- <div class="wrap">
-  <div class="ov">
-   <div>
-    <div class="lbl">Your library<small>我的资料</small></div>
-    <div class="big" id="bigNum">0</div>
-    <div class="cap" id="cap">Connecting to your library…</div>
-    <div class="chips" id="range" role="group" aria-label="Time range">
-     <button class="chip" data-r="all" aria-pressed="true">All time</button><button class="chip" data-r="30" aria-pressed="false">Last 30 days</button><button class="chip" data-r="7" aria-pressed="false">Last 7 days</button>
+ <main>
+  <!-- TODAY -->
+  <section class="view" id="v-today">
+   <div id="importBanner" class="banner hidden"><span>Bring in your unfinished tasks from Notion (IB1 Term 3 To-Do List).</span><button class="btn pri sm" id="importBtn">Import from Notion</button></div>
+   <div class="collage">
+    <div class="clock" aria-hidden="true"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="28" fill="none" stroke="currentColor" stroke-width=".8" stroke-dasharray="1 5.2"/><line id="hH" x1="30" y1="30" x2="30" y2="17" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><line id="hM" x1="30" y1="30" x2="30" y2="9" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg><span id="date"></span></div>
+    <figure class="c ht ht1" aria-hidden="true"><span class="tape"></span></figure>
+    <div class="c pol"><span class="tape"></span><div id="polDay">…</div><span id="polDate"></span></div>
+    <button class="c note" id="nextNote" aria-label="Next deadline"><div><span class="mut">next deadline</span><b id="nextTitle">nothing due</b><span id="nextWhen"></span></div></button>
+    <div class="c cal"><span class="lbl" style="color:#141414">On your calendar</span><ol id="calList"><li>…</li></ol></div>
+    <div class="slip">
+     <h1><span>*</span>today<span>*</span></h1>
+     <p class="sub" id="todaySub">what you planned to do today</p>
+     <div id="todayList"></div>
+     <form class="quick" id="quick"><input id="quickIn" placeholder="add something for today" aria-label="Add a task for today"><button class="btn sm" style="color:#141414;border-color:#141414">Add</button></form>
+    </div>
+    <button class="weekstrip" id="weekStrip" aria-label="Open plan"></button>
+    <div class="script" aria-hidden="true">45/space</div>
+   </div>
+  </section>
+
+  <!-- PLAN -->
+  <section class="view" id="v-plan">
+   <div class="vh"><div><h2>Plan</h2><p>When you'll do things. Drag a task to a day, or tap it to move it.</p></div>
+    <div class="row"><button class="btn sm ghost" id="wPrev" aria-label="Previous week">‹ prev</button><span class="m" id="wLabel"></span><button class="btn sm ghost" id="wNext" aria-label="Next week">next ›</button><button class="btn sm ghost" id="wToday">this week</button></div></div>
+   <div class="board" id="board"></div>
+   <span class="lbl" style="display:block;margin-top:26px">Not planned yet</span>
+   <div class="tray" id="tray" data-day=""></div>
+  </section>
+
+  <!-- DEADLINES -->
+  <section class="view" id="v-deadlines">
+   <div class="vh"><div><h2>Deadlines</h2><p>Everything that's due. Dots show how much of the work has a do date.</p></div><button class="btn pri" data-add>Add deadline</button></div>
+   <div class="chips" id="dlFilter"></div>
+   <div id="dlList"></div>
+  </section>
+
+  <!-- SUBJECTS -->
+  <section class="view" id="v-subjects">
+   <div class="vh"><div><h2>Subjects</h2><p>Towers grow with open tasks. Tap a subject to see its work and materials.</p></div></div>
+   <div class="paper" style="margin-bottom:18px"><div class="fig" id="fig"><svg id="map" role="img" aria-label="Subjects as towers; taller means more open tasks"></svg><div id="pill" class="hidden"></div></div></div>
+   <div class="subs" id="subCards"></div>
+   <div id="subDetail"></div>
+  </section>
+
+  <!-- CORE -->
+  <section class="view" id="v-core">
+   <div class="vh"><div><h2>Core</h2><p>Extended Essay, Theory of Knowledge and CAS.</p></div></div>
+   <div class="core">
+    <div class="paper"><h3>Extended Essay</h3><div id="msEE"></div></div>
+    <div class="paper"><h3>Theory of Knowledge</h3><div id="msTOK"></div></div>
+    <div class="paper"><h3>CAS</h3>
+     <p class="m mut" style="font-size:13px;margin:0">Your experiences, reflections and project live in ManageBac.</p>
+     <a class="mb pri" href="https://syk.managebac.com/student/ib/activity/cas/new" target="_blank" rel="noopener">+ add CAS experience ↗</a>
+     <a class="mb ghost" href="https://syk.managebac.com/student/ib/activity/cas" target="_blank" rel="noopener">open my CAS ↗</a>
+     <div style="margin-top:16px"><span class="lbl">CAS tasks</span><div id="casTasks"></div></div>
     </div>
    </div>
-   <div class="panel">
-    <div class="mapHead"><span class="lbl">Topics<small>主题 · 点击塔楼筛选</small></span><button class="chip hidden" id="clearTopic">Show all topics</button></div>
-    <div class="fig" id="fig"><svg id="map" role="img" aria-label="Your topics as towers; taller towers hold more materials"></svg><div id="pill" class="hidden"></div></div>
-    <div class="chips" id="topicChips"></div>
+   <div class="grp"><span class="lbl">Open core tasks</span><div id="coreTasks"></div></div>
+  </section>
+
+  <!-- LIBRARY -->
+  <section class="view" id="v-library">
+   <div class="vh"><div><h2>Library</h2><p id="libSub">Everything you study, filed by subject in Google Drive.</p></div><div class="row"><a class="btn ghost sm hidden" id="driveLink" href="#" target="_blank" rel="noopener" style="display:inline-grid;place-items:center;text-decoration:none">Drive folder ↗</a><button class="btn pri" id="libAdd">Add material</button></div></div>
+   <div class="check">
+    <h3>* have I saved this? *</h3>
+    <input id="q" type="search" autocomplete="off" placeholder="type a title or topic, or paste a link" aria-label="Title, topic or link to check">
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose a file to check">drop a file here · or tap to choose one</div>
+    <input id="fileIn" type="file" class="hidden">
+    <div id="res" aria-live="polite"></div>
    </div>
-  </div>
-  <div class="cards">
-   <div class="panel"><span class="lbl">Added this week<small>本周新增</small></span><div class="num" id="wkNum">0</div><div class="sm">items in the last 7 days</div><div class="week" id="week"></div></div>
-   <div class="panel"><span class="lbl">By type<small>类型</small></span><div class="num" id="tyNum">0</div><div class="sm">kinds of material</div><div class="dots" id="dots"></div><div class="legend" id="tyLeg"></div></div>
-   <div class="panel"><span class="lbl">Where it lives<small>存放位置</small></span><div class="num" id="drNum">0%</div><div class="sm">of files are in Google Drive</div><div class="meter" id="meter"></div><div class="legend" id="whLeg"></div></div>
-  </div>
- </div>
-</section>
+   <div class="row" style="margin-bottom:6px"><input id="search" type="search" placeholder="Search titles, tags, notes" aria-label="Search library" style="flex:2;min-width:200px"><select id="subjF" aria-label="Filter by subject" style="flex:1;min-width:150px"></select></div>
+   <div id="list"></div>
+  </section>
+ </main>
+</div>
 
-<main class="band" id="library" style="padding-top:8px">
- <div class="wrap">
-  <div class="libHead">
-   <h2>Library</h2>
-   <input id="search" type="search" placeholder="Search titles, tags, notes" aria-label="Search library">
-   <select id="typeF" aria-label="Filter by type"></select>
-   <button class="btn pri" id="addBtn">Add material</button>
-  </div>
-  <div id="filterNote" class="lbl" style="margin-top:12px"></div>
-  <div id="list"></div>
- </div>
-</main>
-
-<div class="sheet hidden" id="sheet" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+<!-- TASK SHEET -->
+<div class="sheet hidden" id="tSheet" role="dialog" aria-modal="true" aria-labelledby="tTitleH">
  <div class="in">
-  <div class="row" style="justify-content:space-between"><h2 id="formTitle">Add material</h2><button class="btn ghost" id="cancel">Close</button></div>
-  <form id="form" class="grid">
-   <label class="full"><span>Title</span><input id="fTitle" required placeholder="e.g. Linear algebra, lecture 4 notes"></label>
-   <label class="full"><span>Link (optional)</span><input id="fUrl" type="url" placeholder="https:// Google Drive, YouTube, Claude chat, article"></label>
-   <div><label class="fl" for="fTopic">Topic (becomes the Drive folder)</label><div class="row" style="flex-wrap:nowrap"><input id="fTopic" list="topics" placeholder="Blank: Claude picks one"><button type="button" class="btn" id="sug">Suggest</button></div><datalist id="topics"></datalist></div>
-   <label><span>Type</span><select id="fType"></select></label>
-   <label><span>Original lives on</span><select id="fWhere"></select></label>
-   <label><span>Tags (comma separated)</span><input id="fTags" placeholder="exam, week 3"></label>
-   <label class="full"><span>Notes</span><textarea id="fNotes" rows="3" placeholder="What it covers, why it's useful"></textarea></label>
+  <div class="row" style="justify-content:space-between"><h2 id="tTitleH">New task</h2><button class="btn ghost sm" data-close>Close</button></div>
+  <form id="tForm" class="grid">
+   <label class="full"><span>Title</span><input id="tTitle" required placeholder="e.g. Physics IA: final report"></label>
+   <label><span>Subject</span><select id="tSubj"></select></label>
+   <label><span>Kind</span><select id="tKind"></select></label>
+   <label><span>Due date (hand in)</span><input id="tDue" type="date"></label>
+   <label><span>Do date (work on it)</span><input id="tDo" type="date"></label>
+   <label><span>Effort</span><select id="tEffort"><option>Small</option><option selected>Medium</option><option>Large</option></select></label>
+   <label><span>Priority</span><select id="tPri"><option>Low</option><option selected>Medium</option><option>High</option></select></label>
+   <label class="full"><span>Notes</span><textarea id="tNotes" rows="2"></textarea></label>
    <div class="full">
-    <div class="filebox"><span id="fFile">No file attached.</span><button type="button" class="btn" id="pick">Attach file</button><button type="button" class="btn ghost hidden" id="unpick">Remove</button></div>
-    <p class="note-s">Files up to 16 MB upload to Google Drive › Learning Library › your topic. For bigger files, upload them to Drive yourself and paste the link; the fingerprint is still saved so duplicates are caught.</p>
+    <div class="row" style="justify-content:space-between"><span class="fl" style="margin:0">Steps</span><button type="button" class="btn sm" id="splitBtn">✳ Split into steps</button></div>
+    <div class="steps" id="steps"></div>
+    <button type="button" class="btn sm ghost" id="addStep" style="margin-top:8px">+ step</button>
+    <p class="note-s" style="margin:8px 0 0">Steps get their own do dates and show up in Plan. Leave empty for a single task.</p>
    </div>
-   <div class="full"><div id="formWarn" class="warn hidden"></div><div class="row" style="margin-top:6px"><button class="btn pri" id="save" type="submit">Save to library</button></div></div>
+   <div class="full"><div id="tWarn" class="warn hidden"></div><div class="row" style="margin-top:4px"><button class="btn pri" type="submit" id="tSave">Save</button><button type="button" class="btn ghost hidden" id="tDel" style="color:var(--bad);border-color:var(--line)">Delete</button></div></div>
+  </form>
+ </div>
+</div>
+
+<!-- MATERIAL SHEET -->
+<div class="sheet hidden" id="mSheet" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+ <div class="in">
+  <div class="row" style="justify-content:space-between"><h2 id="formTitle">Add material</h2><button class="btn ghost sm" data-close>Close</button></div>
+  <form id="form" class="grid">
+   <label class="full"><span>Title</span><input id="fTitle" required placeholder="e.g. Kinematics notes"></label>
+   <label class="full"><span>Link (optional)</span><input id="fUrl" type="url" placeholder="https:// Google Drive, YouTube, Claude chat, article"></label>
+   <div><label class="fl" for="fTopic">Subject (Drive folder)</label><div class="row" style="flex-wrap:nowrap"><select id="fTopic"></select><button type="button" class="btn sm" id="sug" style="flex:none">Suggest</button></div></div>
+   <label><span>Type</span><select id="fType"></select></label>
+   <label class="full"><span>Tags (comma separated)</span><input id="fTags" placeholder="paper 1, kinematics"></label>
+   <label class="full"><span>Notes</span><textarea id="fNotes" rows="2"></textarea></label>
+   <div class="full">
+    <div class="filebox"><span id="fFile">No file attached.</span><button type="button" class="btn sm" id="pick">Attach file</button><button type="button" class="btn sm ghost hidden" id="unpick">Remove</button></div>
+    <p class="note-s">Files up to 16 MB upload to Google Drive › 45/space › subject. Bigger files: upload to Drive yourself and paste the link.</p>
+   </div>
+   <div class="full"><div id="formWarn" class="warn hidden"></div><div class="row" style="margin-top:4px"><button class="btn pri" id="save" type="submit">Save to library</button></div></div>
   </form>
  </div>
 </div>
 
 <nav class="dock" aria-label="Quick actions">
- <button id="dCheck" title="Check" aria-label="Check if saved"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
- <button id="dMap" title="Topics" aria-label="Topics"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5-8 4.5-8-4.5z"/><path d="M4 12l8 4.5 8-4.5"/><path d="M4 16.5l8 4.5 8-4.5"/></svg></button>
- <button id="dAdd" class="add" title="Add" aria-label="Add material"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
- <button id="dLib" title="Library" aria-label="Library"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></svg></button>
- <a id="dDrive" href="#" target="_blank" rel="noopener" title="Google Drive folder" aria-label="Open Google Drive folder" class="hidden"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></a>
+ <button data-go="today" title="Today" aria-label="Today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg></button>
+ <button data-go="plan" title="Plan" aria-label="Plan"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
+ <button class="add" id="dAdd" title="Add task" aria-label="Add task"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+ <button data-go="deadlines" title="Deadlines" aria-label="Deadlines"><svg viewBox="0 0 24 24"><path d="M6 3h12M6 21h12M7 3c0 5 10 7 10 9s-10 4-10 9M17 3c0 5-10 7-10 9s10 4 10 9"/></svg></button>
+ <button data-go="library" title="Library" aria-label="Library"><svg viewBox="0 0 24 24"><path d="M5 4h4v16H5zM10 4h4v16h-4zM15 5l4-1 2 15-4 1z"/></svg></button>
 </nav>
 <div id="toast" role="status"></div>
 
 <script>
 {
-const $=s=>document.querySelector(s);
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const DRIVE='Google Drive',ROOT='Learning Library',FOLDER='application/vnd.google-apps.folder';
-const TYPES=['PDF','Notes','Article','Video','Book','Course','Claude chat','Slides','Image','Other'];
-const TCOL={PDF:'#141414',Notes:'#4a4a48',Article:'#7a7975',Video:'#a3a29d',Book:'#2e2e2d',Course:'#626160','Claude chat':'#8f8e89',Slides:'#b9b8b2',Image:'#cfcec8',Other:'#dcdbd5'};
-const WHERE=['Google Drive','Web','Claude','Mac','Phone','Paper','Stored here'];
+const RM=matchMedia('(prefers-reduced-motion:reduce)');
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),4500)};
+
+/* ---------- constants ---------- */
+const SUBJ=[{k:'Math',n:'Math AA',lv:'HL',tag:'MATH'},{k:'CS',n:'Computer Science',lv:'HL',tag:'CS'},{k:'Physics',n:'Physics',lv:'HL',tag:'PHYSICS'},
+ {k:'English',n:'English',lv:'SL',tag:'ENGLISH'},{k:'Chinese',n:'Chinese',lv:'SL',tag:'CHINESE'},{k:'Economics',n:'Economics',lv:'SL',tag:'ECONOMICS'}];
+const GROUPS=[...SUBJ.map(s=>s.k),'Core','Life'];
+const KINDS=['homework','exam','IA','EE','TOK','CAS','reading','other'];
+const NOTION_DS='c5060a85-c2be-829f-a073-071258376677';
+const NOTION='Notion',GCAL='Google Calendar',DRIVE='Google Drive';
+const CAL_NAME='45/space';
+const EE_MS=['Choose subject','Find supervisor','Research question','First reflection (RPPF)','Research and notes','Interim reflection','Full draft','Supervisor feedback','Final draft','Final reflection (viva)'];
+const TOK_MS=['Exhibition: choose prompt','Exhibition: pick 3 objects','Exhibition: write commentaries','Exhibition: final','Essay: choose title','Essay: outline','Essay: draft','Essay: final'];
+$('#tSubj').innerHTML=GROUPS.map(g=>`<option>${g}</option>`).join('');
+$('#tKind').innerHTML=KINDS.map(g=>`<option>${g}</option>`).join('');
+
+/* ---------- dates ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const pd=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const today=()=>ymd(new Date());
+const diff=(a,b)=>Math.round((pd(a)-pd(b))/864e5);
+const fmt=s=>s?pd(s).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}):'';
+const monday=s=>{const d=pd(s);const w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return ymd(d)};
+function rel(s){const n=diff(s,today());return n===0?'today':n===1?'tomorrow':n===-1?'yesterday':n<0?`${-n} days ago`:n<7?`in ${n} days`:fmt(s)}
+
+/* ---------- state ---------- */
+let db=null,uid=null,col=null,tcol=null,spaceDoc=null,mcp=null,sample=null,fileArgs=false;
+let items=[],tasks=[],space={core:{},imported:false,calId:''},settings={folders:{}},loadedL=false,loadedT=false;
+let view='today',weekStart=monday(today()),dlSubj='',subSel='',calEvents=null;
+const pendingSync=new Set();
+
+/* ---------- connectors ---------- */
+function connMsg(server,e){const c=e?.code;
+ if(c==='server_not_connected')return`${server} isn’t connected. Add it in claude.ai Settings › Connectors.`;
+ if(c==='needs_reauth')return`${server} needs reconnecting in claude.ai Settings › Connectors.`;
+ if(c==='approval_required'||c==='not_in_manifest'||c==='consent_required')return`45/space needs your OK to use ${server}. Try again and choose Allow.`;
+ if(c==='selection_required')return`Choose which ${server} account to use when claude.ai asks.`;
+ if(c==='server_unavailable')return`${server} didn’t answer. Try again in a moment.`;
+ return`${server}: ${(e?.message||'unknown problem').slice(0,140)}`}
+async function call(server,tool,input){if(!mcp)throw{message:'connectors are only available on claude.ai'};const r=await mcp.callTool(server,tool,input,{cache:false});return r.payload??{}}
+const findStr=(o,re)=>{const m=JSON.stringify(o||{}).match(re);return m?m[0]:''};
+function setSync(){const n=pendingSync.size;$('#sync').textContent=!mcp?'sync off (open on claude.ai)':n?`syncing ${n}…`:'notion + calendar synced'}
+
+async function calId(){
+ if(space.calId)return space.calId;
+ const p=await call(GCAL,'list_calendars',{});const c=(p.calendars||p.items||[]).find(x=>x.summary===CAL_NAME);
+ if(!c)throw{message:'Can’t find the “45/space” calendar in Google Calendar'};
+ space.calId=c.id;saveSpace();return c.id}
+async function calEvent(id,title,date){
+ const cid=await calId();
+ if(!date){if(id)await call(GCAL,'delete_event',{calendarId:cid,eventId:id,notificationLevel:'NONE'}).catch(()=>{});return''}
+ const t={startTime:date+'T00:00:00',endTime:addD(date,1)+'T00:00:00',allDay:true};
+ if(id){try{await call(GCAL,'update_event',{calendarId:cid,eventId:id,summary:title,...t,notificationLevel:'NONE'});return id}catch(e){if(e?.code!=='tool_error')throw e}}
+ const p=await call(GCAL,'create_event',{calendarId:cid,summary:title,...t});return p.id||p.eventId||(p.event&&p.event.id)||''}
+function notionProps(t){
+ const s=SUBJ.find(x=>x.k===t.subject);const tags=[];
+ if(s)tags.push(s.tag);else if(t.kind==='EE')tags.push('EE');else if(t.kind==='CAS')tags.push('CAS');else if(t.subject==='Life')tags.push('Life');else tags.push('OTHER');
+ if(t.kind==='exam')tags.push('exam');if(t.kind==='homework')tags.push('homework');
+ const p={'Task name':t.title,'Status':t.done?'Done':(steps(t.id).some(x=>x.done)?'In progress':'Not started'),'Task type':JSON.stringify(tags),'Effort level':t.effort||'Medium','Priority':t.priority||'Medium','Description':t.notes||''};
+ if(t.due){p['date:Due date:start']=t.due;p['date:Due date:is_datetime']=0}else p['date:Due date:start']=null;
+ return p}
+async function syncTask(id){
+ const t=tasks.find(x=>x.id===id);if(!t||!mcp)return;
+ pendingSync.add(id);setSync();const patch={};
+ try{
+  if(!t.parentId){
+   if(t.notionUrl)await call(NOTION,'notion-update-page',{page_id:t.notionUrl,command:'update_properties',properties:notionProps(t)});
+   else{const p=await call(NOTION,'notion-create-pages',{parent:{data_source_id:NOTION_DS},pages:[{properties:notionProps(t)}],allow_async:false});
+    patch.notionUrl=findStr(p,/https:\/\/[a-z.]*notion\.(so|com)\/[^"\\\s]+/)}
+   const dueId=await calEvent(t.dueEvt,`Due · ${t.title}${t.done?' ✓':''}`,t.due);if(dueId!==(t.dueEvt||''))patch.dueEvt=dueId}
+  const doId=await calEvent(t.doEvt,`${t.parentId?'↳ ':''}${t.title}${t.done?' ✓':''}`,t.done?'':t.doDate);if(doId!==(t.doEvt||''))patch.doEvt=doId;
+  patch.syncErr='';
+ }catch(e){patch.syncErr=connMsg(e?.server||'Sync',e);toast(patch.syncErr)}
+ finally{pendingSync.delete(id);setSync()}
+ if(Object.keys(patch).some(k=>(t[k]||'')!==patch[k]))await tcol.doc(id).update(patch).catch(()=>{})}
+const syncLater=id=>{if(mcp)setTimeout(()=>syncTask(id),50)};
+
+/* ---------- task helpers ---------- */
+const steps=pid=>tasks.filter(t=>t.parentId===pid).sort((a,b)=>(a.doDate||'9').localeCompare(b.doDate||'9'));
+const subjOf=t=>t.subject||'Life';
+const subjName=k=>SUBJ.find(s=>s.k===k)?.n||k;
+const parentOf=t=>t.parentId?tasks.find(x=>x.id===t.parentId):null;
+function dueOf(t){return t.due||parentOf(t)?.due||''}
+function planDots(t){const st=steps(t.id);if(!st.length)return t.doDate?'●':'○';return st.map(s=>s.done?'■':s.doDate?'●':'○').join('')}
+async function saveTask(id,data){if(id){await tcol.doc(id).update({...data,updated:Date.now()});return id}
+ const ref=tcol.doc();await ref.set({title:'',subject:'Life',kind:'other',due:'',doDate:'',effort:'Medium',priority:'Medium',notes:'',done:false,parentId:'',notionUrl:'',dueEvt:'',doEvt:'',created:Date.now(),...data,updated:Date.now()});return ref.id}
+async function toggleDone(id){const t=tasks.find(x=>x.id===id);if(!t)return;
+ await tcol.doc(id).update({done:!t.done,doneAt:t.done?0:Date.now(),updated:Date.now()});
+ syncLater(id);if(t.parentId)syncLater(t.parentId)}
+function taskRow(t,opt={}){
+ const p=parentOf(t),d=dueOf(t),st=steps(t.id);
+ const sub=[p?`↳ ${p.title}`:'',opt.showDo&&t.doDate?`do ${rel(t.doDate)}`:'',opt.showDue!==false&&d?`due ${rel(d)}`:''].filter(Boolean).join(' · ');
+ return`<div class="tk${t.done?' done':''}" data-id="${esc(t.id)}"><button class="cb${t.done?' on':''}" data-act="done" aria-label="${t.done?'Mark not done':'Mark done'}"></button>
+  <div class="tt" data-act="edit"><b>${esc(t.title)}</b>${sub?`<small>${esc(sub)}</small>`:''}${t.syncErr?`<small>sync: ${esc(t.syncErr)}</small>`:''}</div>
+  <div class="r">${opt.dots&&!t.parentId?`<span class="dots" title="planned steps">${planDots(t)}</span>`:''}<span class="tg">${esc(subjOf(p||t).toLowerCase())}</span>${st.length&&opt.dots?'':''}</div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const row=b.closest('[data-id]');if(!row||!row.classList.contains('tk'))return;
+ const id=row.dataset.id;if(b.dataset.act==='done')toggleDone(id);if(b.dataset.act==='edit')openTask(tasks.find(x=>x.id===id))});
+
+/* ---------- views ---------- */
+function go(v){view=['today','plan','deadlines','subjects','core','library'].includes(v)?v:'today';
+ for(const s of $$('.view'))s.classList.toggle('on',s.id==='v-'+view);
+ for(const a of $$('.side a.v'))a.toggleAttribute('aria-current',a.dataset.v===view),a.dataset.v===view&&a.setAttribute('aria-current','page');
+ for(const b of $$('.dock [data-go]'))b.dataset.go===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
+ render();if(view==='subjects')requestAnimationFrame(frame)}
+addEventListener('hashchange',()=>go(location.hash.slice(1)));
+for(const b of $$('.dock [data-go]'))b.onclick=()=>{location.hash=b.dataset.go};
+
+function render(){renderToday();if(view==='plan')renderPlan();if(view==='deadlines')renderDeadlines();if(view==='subjects')renderSubjects();if(view==='core')renderCore();if(view==='library'){renderList();renderCheck()}}
+
+/* ---------- today ---------- */
+function renderToday(){
+ const t=today(),d=new Date();
+ $('#polDay').textContent=d.toLocaleDateString(undefined,{weekday:'short'});$('#polDate').textContent=d.toLocaleDateString(undefined,{day:'numeric',month:'long'});
+ if(!loadedT){$('#todayList').innerHTML='<div class="empty" style="padding:14px">loading…</div>';return}
+ const list=tasks.filter(x=>!x.done&&((x.doDate&&x.doDate<=t)||(!x.doDate&&!steps(x.id).length&&x.due&&x.due<=t)))
+  .concat(tasks.filter(x=>x.done&&x.doneAt&&ymd(new Date(x.doneAt))===t))
+  .sort((a,b)=>(a.done-b.done)||(a.doDate||a.due||'').localeCompare(b.doDate||b.due||''));
+ const over=list.filter(x=>!x.done&&(x.doDate||x.due)<t).length;
+ $('#todaySub').textContent=list.length?`${list.filter(x=>!x.done).length} to do${over?` · ${over} carried over`:''}`:'nothing planned. enjoy it, or pull something from Plan.';
+ $('#todayList').innerHTML=list.map(x=>taskRow(x,{showDue:true})).join('');
+ const nd=tasks.filter(x=>!x.done&&!x.parentId&&x.due&&x.due>=t).sort((a,b)=>a.due.localeCompare(b.due))[0];
+ $('#nextTitle').textContent=nd?nd.title:'nothing due';$('#nextWhen').textContent=nd?`${fmt(nd.due)} · ${rel(nd.due)}`:'';$('#nextNote').dataset.id=nd?.id||'';
+ const ws=monday(t);$('#weekStrip').innerHTML=[...Array(7)].map((_,i)=>{const day=addD(ws,i);const n=tasks.filter(x=>!x.done&&x.doDate===day).length;
+  return`<div class="${day===t?'now':''}"><b>${n}</b>${pd(day).toLocaleDateString(undefined,{weekday:'narrow'})}</div>`}).join('');
+ renderCal()}
+$('#nextNote').onclick=()=>{const t=tasks.find(x=>x.id===$('#nextNote').dataset.id);if(t)openTask(t)};
+$('#weekStrip').onclick=()=>{location.hash='plan'};
+$('#quick').addEventListener('submit',async e=>{e.preventDefault();const v=$('#quickIn').value.trim();if(!v||!tcol)return;$('#quickIn').value='';
+ const id=await saveTask(null,{title:v,doDate:today(),subject:'Life'});syncLater(id)});
+async function loadCal(){
+ if(!mcp)return;try{
+  const p=await call(GCAL,'list_calendars',{});const cals=(p.calendars||[]).filter(c=>c.summary!==CAL_NAME&&!/holiday/i.test(c.id));
+  const t=today(),out=[];
+  await Promise.all(cals.map(c=>call(GCAL,'list_events',{calendarId:c.id,startTime:t+'T00:00:00',endTime:addD(t,1)+'T00:00:00',orderBy:'startTime',pageSize:20}).then(r=>{for(const ev of (r.events||r.items||[]))out.push(ev)}).catch(()=>{})));
+  calEvents=out.map(ev=>{const s=ev.start?.dateTime||ev.startTime||ev.start||'';const tm=/T(\d\d:\d\d)/.exec(typeof s==='string'?s:JSON.stringify(s));return{time:tm?tm[1]:'all day',title:ev.summary||ev.title||'(no title)'}}).sort((a,b)=>a.time.localeCompare(b.time));
+ }catch(e){calEvents=[];$('#calList').innerHTML=`<li>${esc(connMsg(GCAL,e))}</li>`;return}
+ renderCal()}
+function renderCal(){if(calEvents==null)return;$('#calList').innerHTML=calEvents.length?calEvents.slice(0,6).map(e=>`<li><span>${esc(e.time)}</span>${esc(e.title)}</li>`).join(''):'<li>nothing else today</li>'}
+function tick(){const d=new Date(),m=d.getMinutes(),h=d.getHours()%12+m/60;
+ $('#hM').setAttribute('transform',`rotate(${m*6} 30 30)`);$('#hH').setAttribute('transform',`rotate(${h*30} 30 30)`);
+ $('#date').textContent=`${d.getFullYear()}/${pad(d.getMonth()+1)}/${pad(d.getDate())}`}
+tick();const clk=setInterval(tick,30000);
+
+/* ---------- plan ---------- */
+function chip(t,due){const p=parentOf(t);return`<button class="chip${due?' due':''}${t.done?' done':''}" ${due?'':'draggable="true"'} data-tid="${esc(t.id)}" data-due="${due?1:''}">${due?'DUE · ':''}${esc(t.title)}<i>${esc((p?'↳ '+p.title+' · ':'')+subjOf(p||t))}</i></button>`}
+function renderPlan(){
+ const t=today();$('#wLabel').textContent=`${fmt(weekStart)} – ${fmt(addD(weekStart,6))}`;
+ $('#board').innerHTML=[...Array(7)].map((_,i)=>{const day=addD(weekStart,i);
+  const dos=tasks.filter(x=>x.doDate===day).sort((a,b)=>a.done-b.done),dues=tasks.filter(x=>!x.parentId&&x.due===day);
+  return`<div class="day${day===t?' now':''}" data-day="${day}"><h4>${pd(day).toLocaleDateString(undefined,{weekday:'short'})}<span>${pd(day).getDate()}</span></h4>${dues.map(x=>chip(x,true)).join('')}${dos.map(x=>chip(x)).join('')}</div>`}).join('');
+ const un=tasks.filter(x=>!x.done&&!x.doDate&&!steps(x.id).length).sort((a,b)=>(dueOf(a)||'9').localeCompare(dueOf(b)||'9'));
+ $('#tray').innerHTML=un.length?un.map(x=>chip(x)).join(''):'<span class="m mut" style="font-size:13px">everything has a do date</span>'}
+$('#wPrev').onclick=()=>{weekStart=addD(weekStart,-7);renderPlan()};$('#wNext').onclick=()=>{weekStart=addD(weekStart,7);renderPlan()};$('#wToday').onclick=()=>{weekStart=monday(today());renderPlan()};
+async function moveTask(id,day){const t=tasks.find(x=>x.id===id);if(!t||(t.doDate||'')===day)return;await tcol.doc(id).update({doDate:day,updated:Date.now()});syncLater(id);toast(day?`Planned for ${fmt(day)}`:'Moved to not planned')}
+const pv=$('#v-plan');
+pv.addEventListener('dragstart',e=>{const c=e.target.closest('.chip');if(c)e.dataTransfer.setData('text/plain',c.dataset.tid)});
+pv.addEventListener('dragover',e=>{const z=e.target.closest('[data-day]');if(z){e.preventDefault();z.classList.add('over')}});
+pv.addEventListener('dragleave',e=>{const z=e.target.closest('[data-day]');if(z)z.classList.remove('over')});
+pv.addEventListener('drop',e=>{const z=e.target.closest('[data-day]');if(!z)return;e.preventDefault();z.classList.remove('over');moveTask(e.dataTransfer.getData('text/plain'),z.dataset.day)});
+let mover=null;
+pv.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const t=tasks.find(x=>x.id===c.dataset.tid);if(!t)return;
+ if(c.dataset.due){openTask(t);return}
+ mover?.remove();mover=document.createElement('div');mover.className='mover';const r=c.getBoundingClientRect();
+ mover.style.left=Math.min(innerWidth-262,Math.max(8,r.left))+'px';mover.style.top=Math.min(innerHeight-220,r.bottom+6)+'px';
+ mover.innerHTML=`<div class="m" style="font-size:13px;margin-bottom:8px">${esc(t.title)}</div><label class="fl" for="mvD">Do on</label><input type="date" id="mvD" value="${esc(t.doDate||'')}">
+  <div class="row" style="margin-top:10px"><button class="btn sm pri" id="mvOk">Move</button><button class="btn sm ghost" id="mvClr">Unplan</button><button class="btn sm ghost" id="mvEd">Edit</button><button class="btn sm ghost" id="mvX">×</button></div>`;
+ document.body.append(mover);
+ $('#mvOk').onclick=()=>{moveTask(t.id,$('#mvD').value);mover.remove()};$('#mvClr').onclick=()=>{moveTask(t.id,'');mover.remove()};
+ $('#mvEd').onclick=()=>{mover.remove();openTask(t)};$('#mvX').onclick=()=>mover.remove()});
+
+/* ---------- deadlines ---------- */
+function renderDeadlines(){
+ $('#dlFilter').innerHTML=['',...GROUPS].map(g=>`<button class="fchip" data-s="${g}" aria-pressed="${dlSubj===g}">${g?esc(g.toLowerCase()):'all'}</button>`).join('');
+ const t=today(),list=tasks.filter(x=>!x.parentId&&!x.done&&(!dlSubj||subjOf(x)===dlSubj));
+ const gs=[['Overdue',x=>x.due&&x.due<t],['This week',x=>x.due&&x.due>=t&&diff(x.due,t)<7],['This month',x=>x.due&&diff(x.due,t)>=7&&diff(x.due,t)<31],['Later',x=>x.due&&diff(x.due,t)>=31],['No due date',x=>!x.due]];
+ const h=gs.map(([n,f])=>{const g=list.filter(f).sort((a,b)=>(a.due||'').localeCompare(b.due||''));return g.length?`<div class="grp"><span class="lbl">${n}</span>${g.map(x=>taskRow(x,{dots:true})).join('')}</div>`:''}).join('');
+ const done=tasks.filter(x=>!x.parentId&&x.done&&(!dlSubj||subjOf(x)===dlSubj)).length;
+ $('#dlList').innerHTML=(h||'<div class="empty">Nothing due. Add a deadline with the + in the dock.</div>')+(done?`<p class="m mut" style="font-size:13px;margin-top:20px">${done} finished</p>`:'')}
+$('#dlFilter').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){dlSubj=b.dataset.s;renderDeadlines()}});
+
+/* ---------- subjects (towers) ---------- */
+const svg=$('#map'),fig=$('#fig'),pill=$('#pill');let cur={},target={},anim=0,cells=[];
+function openCount(k){return tasks.filter(x=>!x.done&&subjOf(parentOf(x)||x)===k).length}
+function renderSubjects(){
+ const t=today();
+ $('#subCards').innerHTML=[...SUBJ,{k:'Core',n:'Core',lv:'EE · TOK · CAS'},{k:'Life',n:'Life',lv:'everything else'}].map(s=>{
+  const nx=tasks.filter(x=>!x.done&&!x.parentId&&subjOf(x)===s.k&&x.due&&x.due>=t).sort((a,b)=>a.due.localeCompare(b.due))[0];
+  const ia=tasks.filter(x=>!x.parentId&&subjOf(x)===s.k&&x.kind==='IA');const iaSt=ia.flatMap(x=>steps(x.id));const iaDone=iaSt.filter(x=>x.done).length;
+  const mats=items.filter(i=>i.topic===s.k).length;
+  return`<button class="paper sc" data-k="${s.k}" aria-pressed="${subSel===s.k}"><h3>${esc(s.n)}</h3><span class="lv">${esc(s.lv)}</span>
+   <p>next: ${nx?esc(nx.title)+' · '+fmt(nx.due):'nothing due'}<br>${openCount(s.k)} open · ${mats} material${mats===1?'':'s'}${ia.length?`<br>IA: ${iaDone} of ${iaSt.length||1} steps`:''}</p>${ia.length?`<div class="bar"><span style="width:${iaSt.length?iaDone/iaSt.length*100:0}%"></span></div>`:''}</button>`}).join('');
+ if(subSel){const ts=tasks.filter(x=>!x.done&&subjOf(parentOf(x)||x)===subSel).sort((a,b)=>(a.doDate||dueOf(a)||'9').localeCompare(b.doDate||dueOf(b)||'9'));
+  const ms=items.filter(i=>i.topic===subSel);
+  $('#subDetail').innerHTML=`<div class="two"><div class="paper"><span class="lbl">${esc(subjName(subSel))} · open tasks</span>${ts.map(x=>taskRow(x,{showDo:true})).join('')||'<div class="empty">nothing open</div>'}</div>
+   <div class="paper"><span class="lbl">Materials</span>${ms.slice(0,12).map(i=>{const l=link(i);return`<div class="tk" style="grid-template-columns:minmax(0,1fr)"><div>${l?`<a href="${esc(l)}" target="_blank" rel="noopener" style="color:inherit">${esc(i.title)}</a>`:esc(i.title)}<small>${esc(i.type||'')}</small></div></div>`}).join('')||'<div class="empty">no materials yet</div>'}</div></div>`}
+ else $('#subDetail').innerHTML='';
+ const max=Math.max(1,...GROUPS.map(openCount));target={};for(const g of GROUPS)target[g]=openCount(g)/max;animate()}
+$('#subCards').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){subSel=subSel===b.dataset.k?'':b.dataset.k;renderSubjects()}});
+function layout(){const G=5,c0=2;const all=[];for(let r=0;r<G;r++)for(let c=0;c<G;c++)all.push({r,c,d:Math.hypot(r-c0,c-c0)+((r*7+c*3)%5)*.01});
+ const by=[...all].sort((a,b)=>a.d-b.d);GROUPS.forEach((g,i)=>{by[i].t=g});cells=all}
+layout();
+function frame(){const W=fig.clientWidth,H=fig.clientHeight;if(!W||!H)return;const G=5;
+ const s=Math.min(W*.94/(2*G),H*.6/G),a=s*.86,b=a/2,maxH=H*.4,ox=W/2,oy=Math.max(maxH+18,(H-(G*s)+maxH)/2);
+ const P=(x,y)=>`${x.toFixed(1)},${y.toFixed(1)}`;let h='';
+ for(const cell of [...cells].sort((p,q)=>(p.r+p.c)-(q.r+q.c)||p.c-q.c)){const x=ox+(cell.c-cell.r)*s,y=oy+(cell.c+cell.r)*s/2;
+  if(!cell.t){h+=`<polygon points="${P(x,y-b)} ${P(x+a,y)} ${P(x,y+b)} ${P(x-a,y)}" fill="var(--g2)" stroke="var(--g3)"/>`;continue}
+  const ht=4+(cur[cell.t]||0)*maxH,sel=subSel===cell.t,dim=subSel&&!sel;const [t1,t2,t3]=sel?['#5c5c5a','#2c2c2b','#141414']:['var(--t1)','var(--t2)','var(--t3)'];
+  cell.x=x;cell.top=y-ht-b;
+  h+=`<g class="t" data-t="${cell.t}" opacity="${dim?.5:1}"><polygon points="${P(x-a,y-ht)} ${P(x,y-ht+b)} ${P(x,y+b)} ${P(x-a,y)}" fill="${t2}"/><polygon points="${P(x,y-ht+b)} ${P(x+a,y-ht)} ${P(x+a,y)} ${P(x,y+b)}" fill="${t3}"/><polygon points="${P(x,y-ht-b)} ${P(x+a,y-ht)} ${P(x,y-ht+b)} ${P(x-a,y-ht)}" fill="${t1}" stroke="rgba(255,255,255,.5)"/></g>`}
+ svg.innerHTML=h;const k=pill.dataset.h||subSel;if(k)showPill(k);else pill.classList.add('hidden')}
+function showPill(k){const c=cells.find(x=>x.t===k);if(!c||c.x==null)return;pill.textContent=`${subjName(k)} · ${openCount(k)} open`;pill.style.left=c.x+'px';pill.style.top=Math.max(14,c.top-6)+'px';pill.classList.remove('hidden')}
+function animate(){const from={...cur},t0=performance.now(),dur=RM.matches?0:600;cancelAnimationFrame(anim);
+ const step=now=>{const k=dur?Math.min(1,(now-t0)/dur):1,e=1-Math.pow(1-k,3);for(const g of GROUPS)cur[g]=(from[g]||0)+((target[g]||0)-(from[g]||0))*e;frame();if(k<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
+svg.addEventListener('pointerover',e=>{const g=e.target.closest('g.t');if(g){pill.dataset.h=g.dataset.t;showPill(g.dataset.t)}});
+svg.addEventListener('pointerout',e=>{if(e.target.closest('g.t')){delete pill.dataset.h;subSel?showPill(subSel):pill.classList.add('hidden')}});
+svg.addEventListener('click',e=>{const g=e.target.closest('g.t');if(g){subSel=subSel===g.dataset.t?'':g.dataset.t;renderSubjects()}});
+const ro=new ResizeObserver(()=>frame());ro.observe(fig);
+
+/* ---------- core ---------- */
+function msList(key,list,kind){return list.map((m,i)=>{const k=key+i,on=!!space.core?.[k];return`<div class="ms${on?' done':''}"><button class="cb${on?' on':''}" data-ms="${k}" aria-label="${esc(m)}"></button><span>${esc(m)}</span><button class="plan" data-plan="${esc(m)}" data-kind="${kind}">plan it</button></div>`}).join('')}
+function renderCore(){$('#msEE').innerHTML=msList('ee',EE_MS,'EE');$('#msTOK').innerHTML=msList('tok',TOK_MS,'TOK');
+ const ct=tasks.filter(x=>!x.done&&!x.parentId&&subjOf(x)==='Core');
+ $('#casTasks').innerHTML=ct.filter(x=>x.kind==='CAS').map(x=>taskRow(x)).join('')||'<div class="m mut" style="font-size:13px;padding:6px 0">none open</div>';
+ $('#coreTasks').innerHTML=ct.filter(x=>x.kind!=='CAS').map(x=>taskRow(x,{dots:true})).join('')||'<div class="empty">no open EE or TOK tasks</div>'}
+$('#v-core').addEventListener('click',async e=>{const m=e.target.closest('[data-ms]');if(m&&spaceDoc){space.core={...(space.core||{}),[m.dataset.ms]:!space.core?.[m.dataset.ms]};await saveSpace();renderCore()}
+ const p=e.target.closest('[data-plan]');if(p)openTask(null,{title:(p.dataset.kind==='EE'?'EE: ':'TOK: ')+p.dataset.plan,subject:'Core',kind:p.dataset.kind})});
+async function saveSpace(){if(spaceDoc)await spaceDoc.set({core:space.core||{},imported:!!space.imported,calId:space.calId||''}).catch(()=>{})}
+
+/* ---------- task sheet ---------- */
+let editingT=null,lastFocus=null;
+function stepRow(s={}){return`<div class="st" data-sid="${esc(s.id||'')}"><input value="${esc(s.title||'')}" placeholder="step" aria-label="Step"><input type="date" value="${esc(s.doDate||'')}" aria-label="Do date"><button type="button" aria-label="Remove step">×</button></div>`}
+function openTask(t,preset={}){
+ editingT=t||null;lastFocus=document.activeElement;$('#tWarn').classList.add('hidden');
+ const v=t||{subject:dlSubj||subSel||'Math',kind:'homework',effort:'Medium',priority:'Medium',...preset};
+ $('#tTitleH').textContent=t?(t.parentId?'Edit step':'Edit task'):'New task';
+ $('#tTitle').value=v.title||'';$('#tSubj').value=GROUPS.includes(v.subject)?v.subject:'Life';$('#tKind').value=KINDS.includes(v.kind)?v.kind:'other';
+ $('#tDue').value=v.due||'';$('#tDo').value=v.doDate||'';$('#tEffort').value=v.effort||'Medium';$('#tPri').value=v.priority||'Medium';$('#tNotes').value=v.notes||'';
+ $('#steps').innerHTML=t?steps(t.id).map(stepRow).join(''):'';
+ const isStep=!!t?.parentId;for(const el of [$('#splitBtn'),$('#addStep'),$('#steps')])el.closest('.full').classList.toggle('hidden',isStep);
+ $('#tDel').classList.toggle('hidden',!t);$('#tSheet').classList.remove('hidden');setTimeout(()=>$('#tTitle').focus(),50)}
+function closeSheets(){for(const s of $$('.sheet'))s.classList.add('hidden');editingT=null;lastFocus?.focus?.()}
+for(const b of $$('[data-close]'))b.onclick=closeSheets;
+for(const s of $$('.sheet'))s.addEventListener('click',e=>{if(e.target===s)closeSheets()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheets();mover?.remove()}});
+$('#dAdd').onclick=()=>view==='library'?openMat(null,false):openTask(null);
+for(const b of $$('[data-add]'))b.onclick=()=>openTask(null);
+$('#addStep').onclick=()=>$('#steps').insertAdjacentHTML('beforeend',stepRow());
+$('#steps').addEventListener('click',e=>{if(e.target.matches('button'))e.target.closest('.st').remove()});
+$('#splitBtn').onclick=async()=>{
+ const title=$('#tTitle').value.trim(),due=$('#tDue').value;if(!title){toast('Give the task a title first');return}
+ if(!sample){toast('Splitting needs Claude: open 45/space on claude.ai');return}
+ const b=$('#splitBtn');b.disabled=true;b.textContent='thinking…';
+ const t0=today(),end=due&&due>t0?addD(due,-1):addD(t0,14);
+ try{const r=await sample.json(`You help an IB Diploma student (DP1) plan work without last-minute stress.
+Task: ${JSON.stringify(title)}
+Subject: ${JSON.stringify($('#tSubj').value)} · kind: ${JSON.stringify($('#tKind').value)} · effort: ${JSON.stringify($('#tEffort').value)}
+Notes: ${JSON.stringify($('#tNotes').value.slice(0,400))}
+Today: ${t0}. Due: ${due||'none given'}.
+Split it into 3 to 6 concrete steps in order. Give each a do date between ${t0} and ${end} (never the due date itself), spread out, earlier steps first, leaving slack before the due date. Short step titles, plain English.
+Reply with JSON only: {"steps":[{"title":"...","do":"YYYY-MM-DD"}]}`,{modelTier:'quick'});
+  const st=(r?.steps||[]).filter(s=>s&&s.title).slice(0,8).map(s=>({title:String(s.title).slice(0,120),doDate:/^\d{4}-\d\d-\d\d$/.test(s.do)?s.do:''}));
+  if(!st.length)throw 0;$('#steps').insertAdjacentHTML('beforeend',st.map(stepRow).join(''));
+ }catch(e){toast(e?.code==='not_granted'?'Splitting isn’t available here':'Couldn’t split it this time. Add steps yourself or try again.')}
+ b.disabled=false;b.textContent='✳ Split into steps'};
+$('#tForm').addEventListener('submit',async e=>{e.preventDefault();if(!tcol){toast('Open 45/space on claude.ai, signed in, to save');return}
+ const title=$('#tTitle').value.trim();if(!title)return;
+ let doDate=$('#tDo').value,due=$('#tDue').value;const effort=$('#tEffort').value;
+ const st=$$('#steps .st').map(r=>({id:r.dataset.sid,title:r.children[0].value.trim(),doDate:r.children[1].value})).filter(s=>s.title);
+ if(!editingT&&!doDate&&due&&!st.length){const back=effort==='Small'?1:effort==='Large'?4:2;doDate=addD(due,-back);if(doDate<today())doDate=today()}
+ const data={title,subject:$('#tSubj').value,kind:$('#tKind').value,due,doDate,effort,priority:$('#tPri').value,notes:$('#tNotes').value.trim()};
+ const btn=$('#tSave');btn.disabled=true;
+ try{
+  const id=await saveTask(editingT?.id,data);syncLater(id);
+  if(!editingT?.parentId){
+   const old=editingT?steps(editingT.id):[];const keep=new Set(st.map(s=>s.id).filter(Boolean));
+   for(const o of old)if(!keep.has(o.id)){await removeTask(o,true)}
+   for(const s of st){const sid=await saveTask(s.id||null,{title:s.title,doDate:s.doDate,parentId:id,subject:data.subject,kind:data.kind});
+    const prev=old.find(o=>o.id===s.id);if(!prev||prev.title!==s.title||prev.doDate!==s.doDate)syncLater(sid)}}
+  toast(editingT?'Saved':'Added');closeSheets();
+ }catch(err){toast('Couldn’t save. Check your connection and try again.')}
+ btn.disabled=false});
+async function removeTask(t,quiet){
+ if(mcp){const cid=space.calId;for(const ev of [t.dueEvt,t.doEvt])if(ev&&cid)call(GCAL,'delete_event',{calendarId:cid,eventId:ev,notificationLevel:'NONE'}).catch(()=>{})}
+ await tcol.doc(t.id).delete();if(!quiet&&t.notionUrl)toast('Deleted here and from your calendar. The Notion copy is kept.')}
+$('#tDel').onclick=async()=>{const t=editingT;if(!t)return;const b=$('#tDel');
+ if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Sure? Delete';setTimeout(()=>{b.dataset.sure='';b.textContent='Delete'},4000);return}
+ b.dataset.sure='';b.textContent='Delete';for(const s of steps(t.id))await removeTask(s,true);await removeTask(t);closeSheets()};
+
+/* ---------- Notion import ---------- */
+const TAGMAP={MATH:'Math',CS:'CS',PHYSICS:'Physics',ENGLISH:'English',CHINESE:'Chinese',ECONOMICS:'Economics',EE:'Core',CAS:'Core'};
+$('#importBtn').onclick=async()=>{
+ if(!mcp||!tcol){toast('Open 45/space on claude.ai to import');return}
+ const b=$('#importBtn');b.disabled=true;b.textContent='importing…';
+ try{
+  const p=await call(NOTION,'notion-query-data-sources',{data:{mode:'rows',data_source_url:'collection://'+NOTION_DS,limit:100,
+   filter:{type:'group',operator:'and',filters:[{type:'property',property:'Status',propertyType:'status',operator:'status_is_not',value:{type:'is_option',value:'Done'}}]},
+   filter_properties:['Task name','Status','Due date','Priority','Effort level','Task type','Description']}});
+  const rows=p.results||[];const have=new Set(tasks.map(t=>(t.notionUrl||'').replace(/\?.*$/,'')));let n=0;
+  for(const r of rows){const url=String(r.url||'').replace(/\?.*$/,'');if(!url||have.has(url))continue;
+   let tags=[];try{tags=JSON.parse(r['Task type']||'[]')}catch(e){}
+   const sk=tags.map(x=>TAGMAP[x]).find(Boolean)||'Life';
+   const kind=tags.includes('EE')?'EE':tags.includes('CAS')?'CAS':tags.includes('exam')?'exam':tags.includes('homework')?'homework':'other';
+   const due=String(r['date:Due date:start']||'').slice(0,10);
+   const id=await saveTask(null,{title:String(r['Task name']||'Untitled').slice(0,200),subject:sk,kind,due,doDate:'',effort:['Small','Medium','Large'].includes(r['Effort level'])?r['Effort level']:'Medium',
+    priority:['Low','Medium','High'].includes(r.Priority)?r.Priority:'Medium',notes:String(r.Description||''),notionUrl:url});
+   syncLater(id);n++}
+  space.imported=true;await saveSpace();toast(`Imported ${n} unfinished task${n===1?'':'s'} from Notion. Give them do dates in Plan.`);
+ }catch(e){toast(connMsg(NOTION,e))}
+ b.disabled=false;b.textContent='Import from Notion'};
+
+/* ---------- library (materials) ---------- */
+const TYPES=['PDF','Notes','Article','Video','Book','Past paper','Claude chat','Slides','Image','Other'];
 const MIME={pdf:'application/pdf',md:'text/markdown',markdown:'text/markdown',txt:'text/plain',csv:'text/csv',json:'application/json',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',heic:'image/heic',mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',mp3:'audio/mpeg',m4a:'audio/mp4',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',ppt:'application/vnd.ms-powerpoint',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',epub:'application/epub+zip',zip:'application/zip',key:'application/vnd.apple.keynote',pages:'application/vnd.apple.pages'};
 const KIND={pdf:'PDF',md:'Notes',markdown:'Notes',txt:'Notes',doc:'Notes',docx:'Notes',pages:'Notes',ppt:'Slides',pptx:'Slides',key:'Slides',png:'Image',jpg:'Image',jpeg:'Image',gif:'Image',webp:'Image',heic:'Image',mp4:'Video',webm:'Video',mov:'Video',epub:'Book'};
 const STOP=new Set(['the','an','of','and','to','in','for','on','with','by','pdf','copy','final','new','v1','v2','v3']);
-const MAXF=16*1048576,DAY=864e5;
-const RM=matchMedia('(prefers-reduced-motion:reduce)');
+const MAXF=16*1048576,ROOT='45/space',FOLDER='application/vnd.google-apps.folder';
 $('#fType').innerHTML=TYPES.map(t=>`<option>${t}</option>`).join('');
-$('#fWhere').innerHTML=WHERE.map(t=>`<option>${t}</option>`).join('');
-$('#typeF').innerHTML='<option value="">All types</option>'+TYPES.map(t=>`<option>${t}</option>`).join('');
-let db=null,col=null,mcp=null,sample=null,fileArgs=false,items=[],settings={folders:{}},loaded=false,pending=null,editing=null,forceSave=false,range='all',topicSel='';
-
-const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),4500)};
+$('#fTopic').innerHTML=GROUPS.map(g=>`<option>${g}</option>`).join('');
+$('#subjF').innerHTML='<option value="">All subjects</option>'+GROUPS.map(g=>`<option>${g}</option>`).join('');
+let pending=null,editing=null,forceSave=false;
 const ext=n=>(String(n||'').match(/\.([a-z0-9]+)$/i)||[,''])[1].toLowerCase();
 const size=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
 const day=ms=>new Date(ms).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
 function normUrl(u){try{const x=new URL(String(u).trim());x.hash='';for(const k of [...x.searchParams.keys()])if(/^(utm_|fbclid|gclid|si$|usp$)/.test(k))x.searchParams.delete(k);return(x.hostname.replace(/^www\./,'')+x.pathname.replace(/\/+$/,'')+x.search).toLowerCase()}catch(e){return''}}
 const isUrl=s=>/^https?:\/\/\S+$/i.test(String(s).trim());
 function toks(s){s=String(s||'').toLowerCase().replace(/\.[a-z0-9]{2,5}$/,'');const o=new Set();
- for(const w of s.split(/[^\p{L}\p{N}]+/u)){if(!w)continue;
-  if(/[぀-ヿ㐀-鿿가-힯]/.test(w)){if(w.length===1)o.add(w);for(let i=0;i<w.length-1;i++)o.add(w.slice(i,i+2))}
-  else if(w.length>1&&!STOP.has(w))o.add(w)}return o}
+ for(const w of s.split(/[^\p{L}\p{N}]+/u)){if(!w)continue;if(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(w)){if(w.length===1)o.add(w);for(let i=0;i<w.length-1;i++)o.add(w.slice(i,i+2))}else if(w.length>1&&!STOP.has(w))o.add(w)}return o}
 function sim(a,b){const A=toks(a),B=toks(b);if(!A.size||!B.size)return 0;let n=0;A.forEach(w=>B.has(w)&&n++);return 2*n/(A.size+B.size)}
 async function sha(file){try{const h=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());return[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}catch(e){return null}}
-const cleanTopic=t=>String(t||'').replace(/[\/\\]+/g,'-').replace(/\s+/g,' ').trim().slice(0,60);
 const q1=s=>String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
-const topicOf=i=>i.topic||'Unsorted';
-
-/* ---------- Google Drive ---------- */
-function driveMsg(e){const c=e?.code;
- if(c==='server_not_connected')return'Google Drive isn’t connected. Add it in claude.ai Settings › Connectors.';
- if(c==='needs_reauth')return'Google Drive needs reconnecting in claude.ai Settings › Connectors.';
- if(c==='approval_required'||c==='not_in_manifest'||c==='consent_required')return'This page needs your OK to use Google Drive. Save again and choose Allow.';
- if(c==='blocked_by_policy')return'Google Drive uploads aren’t available here.';
- if(c==='selection_required')return'Choose which Google Drive account to use when claude.ai asks.';
- if(c==='server_unavailable')return'Google Drive didn’t answer. The file may or may not have uploaded: check Drive before trying again.';
- return'Google Drive problem: '+(e?.message||'unknown error').slice(0,140)}
-async function drive(tool,input){const r=await mcp.callTool(DRIVE,tool,input,{cache:false});return r.payload||{}}
 const firstFile=p=>(p.files||p.items||p.results||[]).find(f=>f&&f.id&&!f.trashed);
 async function saveSettings(){await col.doc('_settings').set({rootId:settings.rootId||'',folders:settings.folders||{}})}
-async function rootId(){
- if(settings.rootId)return settings.rootId;
- const found=firstFile(await drive('search_files',{query:`title = '${ROOT}' and mimeType = '${FOLDER}' and trashed = false`,excludeContentSnippets:true,pageSize:5}));
- settings.rootId=found?found.id:(await drive('create_file',{title:ROOT,contentMimeType:FOLDER})).id;
- if(!settings.rootId)throw{message:'Couldn’t create the Learning Library folder'};
+async function rootId(){if(settings.rootId)return settings.rootId;
+ const found=firstFile(await call(DRIVE,'search_files',{query:`title = '${q1(ROOT)}' and mimeType = '${FOLDER}' and trashed = false`,excludeContentSnippets:true,pageSize:5}));
+ settings.rootId=found?found.id:(await call(DRIVE,'create_file',{title:ROOT,contentMimeType:FOLDER})).id;if(!settings.rootId)throw{message:'Couldn’t create the 45/space folder'};
  await saveSettings();showDrive();return settings.rootId}
-async function topicFolder(topic){
- const key=topic.toLowerCase();if(settings.folders?.[key])return settings.folders[key];
- const root=await rootId();
- const found=firstFile(await drive('search_files',{query:`title = '${q1(topic)}' and mimeType = '${FOLDER}' and parentId = '${root}' and trashed = false`,excludeContentSnippets:true,pageSize:5}));
- const id=found?found.id:(await drive('create_file',{title:topic,contentMimeType:FOLDER,parentId:root})).id;
- if(!id)throw{message:'Couldn’t create the folder '+topic};
+async function topicFolder(topic){const key=topic.toLowerCase();if(settings.folders?.[key])return settings.folders[key];const root=await rootId();
+ const found=firstFile(await call(DRIVE,'search_files',{query:`title = '${q1(topic)}' and mimeType = '${FOLDER}' and parentId = '${root}' and trashed = false`,excludeContentSnippets:true,pageSize:5}));
+ const id=found?found.id:(await call(DRIVE,'create_file',{title:topic,contentMimeType:FOLDER,parentId:root})).id;if(!id)throw{message:'Couldn’t create the folder '+topic};
  settings.folders={...(settings.folders||{}),[key]:id};await saveSettings();return id}
 function b64(file){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(file)})}
-async function uploadToDrive(file,folderId){
- const type=file.type||MIME[ext(file.name)]||'application/octet-stream';
- const base={title:file.name,parentId:folderId,contentMimeType:type,disableConversionToGoogleType:true};
- let p;
- if(fileArgs){try{p=await drive('create_file',{...base,base64Content:{$file:{data:file,name:file.name,type}}})}
-  catch(e){if(!(e?.code==='bad_request'||e?.code==='capability_disabled')||file.size>700000)throw e}}
- if(!p){if(file.size>700000)throw{message:'This view can’t send files over 700 KB to Drive. Open the page on claude.ai in the Claude app or a browser and try again.'};
-  p=await drive('create_file',{...base,base64Content:await b64(file)})}
- if(!p.id)throw{message:'Drive didn’t return the new file'};
- return{id:p.id,url:p.viewUrl||`https://drive.google.com/file/d/${p.id}/view`}}
-function showDrive(){if(!settings.rootId)return;const u='https://drive.google.com/drive/folders/'+encodeURIComponent(settings.rootId);
- for(const a of [$('#navDrive'),$('#dDrive')]){a.href=u;a.classList.remove('hidden')}}
-
-/* ---------- Claude picks a topic ---------- */
-async function suggestTopic(){
- if(!sample)return'';
- const topics=[...new Set(items.map(i=>i.topic).filter(Boolean))];
- const prompt=`You sort study materials into subject folders.
-Existing folders: ${JSON.stringify(topics)}
-New item:
-title: ${JSON.stringify($('#fTitle').value)}
-file name: ${JSON.stringify(pending?.file.name||editing?.fileName||'')}
-link: ${JSON.stringify($('#fUrl').value)}
-type: ${JSON.stringify($('#fType').value)}
-notes: ${JSON.stringify($('#fNotes').value.slice(0,500))}
-Pick the folder. Reuse an existing folder name exactly if the item belongs there. Otherwise invent a broad subject name of 1 to 3 words in Title Case (a school subject or field, like "Statistics" or "Machine Learning", not the item's own title), in the same language as the title.
-Reply with JSON only: {"topic":"..."}`;
- try{const r=await sample.json(prompt,{modelTier:'quick'});return cleanTopic(r?.topic)}catch(e){return''}}
-async function fillTopic(){const b=$('#sug');if(!$('#fTitle').value.trim()&&!pending)return;b.disabled=true;b.textContent='Thinking…';
- const t=await suggestTopic();b.disabled=false;b.textContent='Suggest';if(t&&!$('#fTopic').value.trim())$('#fTopic').value=t;else if(!sample)toast('Topic suggestions aren’t available here.')}
-$('#sug').onclick=()=>{$('#fTopic').value='';fillTopic()};
-
-/* ---------- duplicate check ---------- */
-function findMatches({text='',hash=null,fileName='',url=''},skip){
- const t=text.trim(),uk=normUrl(url||(isUrl(t)?t:'')),out=[];
+async function uploadToDrive(file,folderId){const type=file.type||MIME[ext(file.name)]||'application/octet-stream';const base={title:file.name,parentId:folderId,contentMimeType:type,disableConversionToGoogleType:true};let p;
+ if(fileArgs){try{p=await call(DRIVE,'create_file',{...base,base64Content:{$file:{data:file,name:file.name,type}}})}catch(e){if(!(e?.code==='bad_request'||e?.code==='capability_disabled')||file.size>700000)throw e}}
+ if(!p){if(file.size>700000)throw{message:'This view can’t send files over 700 KB. Open 45/space on claude.ai and try again.'};p=await call(DRIVE,'create_file',{...base,base64Content:await b64(file)})}
+ if(!p.id)throw{message:'Drive didn’t return the new file'};return{id:p.id,url:p.viewUrl||`https://drive.google.com/file/d/${p.id}/view`}}
+function showDrive(){if(!settings.rootId)return;const a=$('#driveLink');a.href='https://drive.google.com/drive/folders/'+encodeURIComponent(settings.rootId);a.classList.remove('hidden')}
+async function suggestTopic(){if(!sample)return'';
+ try{const r=await sample.json(`Pick the subject folder for an IB study material. Options: ${JSON.stringify(GROUPS)} (Core = Extended Essay, TOK, CAS; Life = not school).
+title: ${JSON.stringify($('#fTitle').value)} · file: ${JSON.stringify(pending?.file.name||'')} · link: ${JSON.stringify($('#fUrl').value)} · notes: ${JSON.stringify($('#fNotes').value.slice(0,300))}
+Reply with JSON only: {"subject":"one of the options"}`,{modelTier:'quick'});return GROUPS.includes(r?.subject)?r.subject:''}catch(e){return''}}
+$('#sug').onclick=async()=>{const b=$('#sug');b.disabled=true;b.textContent='…';const t=await suggestTopic();b.disabled=false;b.textContent='Suggest';if(t)$('#fTopic').value=t;else toast('No suggestion this time')};
+function findMatches({text='',hash=null,fileName='',url=''},skip){const t=text.trim(),uk=normUrl(url||(isUrl(t)?t:'')),out=[];
  for(const it of items){if(it.id===skip)continue;let why='',r=9;
-  if(hash&&it.hash===hash){why='same file';r=0}
-  else if(uk&&it.urlKey===uk){why='same link';r=1}
+  if(hash&&it.hash===hash){why='same file';r=0}else if(uk&&it.urlKey===uk){why='same link';r=1}
   else if(fileName&&it.fileName&&it.fileName.toLowerCase()===fileName.toLowerCase()){why='same file name';r=2}
   else{const s=Math.max(t&&!isUrl(t)?sim(t,it.title):0,fileName?sim(fileName,it.title):0,fileName&&it.fileName?sim(fileName,it.fileName):0);
-   if(s>=.6){why='similar title';r=3}
-   else if(t.length>=3&&!isUrl(t)&&[it.title,it.topic,(it.tags||[]).join(' '),it.fileName].join(' ').toLowerCase().includes(t.toLowerCase())){why='mentions it';r=4}}
-  if(why)out.push({it,why,r})}
- return out.sort((a,b)=>a.r-b.r).slice(0,6)}
+   if(s>=.6){why='similar title';r=3}else if(t.length>=3&&!isUrl(t)&&[it.title,it.topic,(it.tags||[]).join(' '),it.fileName].join(' ').toLowerCase().includes(t.toLowerCase())){why='mentions it';r=4}}
+  if(why)out.push({it,why,r})}return out.sort((a,b)=>a.r-b.r).slice(0,6)}
 function link(it){if(it.driveUrl&&/^https:\/\//i.test(it.driveUrl))return it.driveUrl;if(it.assetId)return'/_blob/'+it.assetId;if(it.url&&/^https:\/\//i.test(it.url))return it.url;return''}
-function renderCheck(){
- const q=$('#q').value,res=$('#res');
- if(!q.trim()&&!pending){res.innerHTML='';return}
- if(!loaded){res.innerHTML='<div class="verdict dup">Still loading your library…</div>';return}
- const m=findMatches({text:q,hash:pending?.hash,fileName:pending?.file.name});
- const strong=m.some(x=>x.r<=2);
- let h=m.length?`<div class="verdict dup">${strong?'You already have this.':'You may already have this. Check these first:'}</div>`:`<div class="verdict">Not in your library yet.</div>`;
- h+=m.map(({it,why})=>{const l=link(it);return`<div class="hit"><div>${l?`<a href="${esc(l)}" target="_blank" rel="noopener">${esc(it.title)}</a>`:esc(it.title)}<small>${esc([it.type,it.topic,day(it.created)].filter(Boolean).join(' · '))}</small></div><span class="why">${why}</span></div>`}).join('');
- h+=`<div class="row" style="margin-top:12px"><button class="btn ${strong?'':'pri'}" id="addFromCheck">${m.length?'Add anyway':'Add it'}</button><button class="btn" id="clearCheck">Clear</button></div>`;
- res.innerHTML=h;
- $('#addFromCheck').onclick=()=>openForm(null,true);
- $('#clearCheck').onclick=()=>{$('#q').value='';setPending(null);renderCheck()};
-}
-async function setPending(file){
- if(!file){pending=null;showFile();return}
- pending={file,hash:null};showFile();$('#res').innerHTML='<div class="verdict dup">Reading file…</div>';
- const h=await sha(file);if(pending?.file!==file)return;pending.hash=h;renderCheck();
-}
-function showFile(){const f=pending?.file;
- $('#fFile').textContent=f?`${f.name} (${size(f.size)})${f.size<=MAXF?' · uploads to Google Drive':' · over 16 MB, fingerprint only'}`:(editing&&editing.fileName?`Current: ${editing.fileName}`:'No file attached.');
- $('#unpick').classList.toggle('hidden',!f)}
-
-/* ---------- form sheet ---------- */
-let lastFocus=null;
-function openForm(it,fromCheck){
- editing=it||null;forceSave=false;$('#formWarn').classList.add('hidden');lastFocus=document.activeElement;
- $('#formTitle').textContent=it?'Edit material':'Add material';$('#save').textContent=it?'Save changes':'Save to library';
- const q=$('#q').value.trim();
- $('#fTitle').value=it?it.title:(fromCheck&&q&&!isUrl(q)?q:(pending?pending.file.name.replace(/\.[^.]+$/,''):''));
- $('#fUrl').value=it?it.url||'':(fromCheck&&isUrl(q)?q:'');
- $('#fTopic').value=it?.topic||(topicSel&&topicSel!=='Unsorted'?topicSel:'');$('#fTags').value=(it?.tags||[]).join(', ');$('#fNotes').value=it?.notes||'';
+function renderCheck(){const q=$('#q').value,res=$('#res');if(!q.trim()&&!pending){res.innerHTML='';return}
+ if(!loadedL){res.innerHTML='<div class="verdict dup">Still loading…</div>';return}
+ const m=findMatches({text:q,hash:pending?.hash,fileName:pending?.file.name}),strong=m.some(x=>x.r<=2);
+ res.innerHTML=(m.length?`<div class="verdict dup">${strong?'You already have this.':'You may already have this. Check these first:'}</div>`:`<div class="verdict">Not in your library yet.</div>`)+
+  m.map(({it,why})=>{const l=link(it);return`<div class="hit"><div>${l?`<a href="${esc(l)}" target="_blank" rel="noopener">${esc(it.title)}</a>`:esc(it.title)}<small>${esc([it.type,it.topic,day(it.created)].filter(Boolean).join(' · '))}</small></div><span class="why">${why}</span></div>`}).join('')+
+  `<div class="row" style="margin-top:12px"><button class="btn sm ${strong?'':'pri'}" id="addFromCheck">${m.length?'Add anyway':'Add it'}</button><button class="btn sm" id="clearCheck">Clear</button></div>`;
+ $('#addFromCheck').onclick=()=>openMat(null,true);$('#clearCheck').onclick=()=>{$('#q').value='';setPending(null);renderCheck()}}
+async function setPending(file){if(!file){pending=null;showFile();return}pending={file,hash:null};showFile();$('#res').innerHTML='<div class="verdict dup">Reading file…</div>';
+ const h=await sha(file);if(pending?.file!==file)return;pending.hash=h;renderCheck()}
+function showFile(){const f=pending?.file;$('#fFile').textContent=f?`${f.name} (${size(f.size)})${f.size<=MAXF?' · uploads to Google Drive':' · over 16 MB, fingerprint only'}`:(editing&&editing.fileName?`Current: ${editing.fileName}`:'No file attached.');$('#unpick').classList.toggle('hidden',!f)}
+function openMat(it,fromCheck){editing=it||null;forceSave=false;$('#formWarn').classList.add('hidden');lastFocus=document.activeElement;
+ $('#formTitle').textContent=it?'Edit material':'Add material';const q=$('#q').value.trim();
+ $('#fTitle').value=it?it.title:(fromCheck&&q&&!isUrl(q)?q:(pending?pending.file.name.replace(/\.[^.]+$/,''):''));$('#fUrl').value=it?it.url||'':(fromCheck&&isUrl(q)?q:'');
+ $('#fTopic').value=GROUPS.includes(it?.topic)?it.topic:($('#subjF').value||'Math');$('#fTags').value=(it?.tags||[]).join(', ');$('#fNotes').value=it?.notes||'';
  $('#fType').value=it?.type||(pending?KIND[ext(pending.file.name)]||'Other':(isUrl(q)?'Article':'Notes'));
- $('#fWhere').value=it?.where||(pending?'Google Drive':(/drive\.google|docs\.google/.test(q)?'Google Drive':/claude\.ai/.test(q)?'Claude':isUrl(q)?'Web':'Mac'));
- if(it)pending=null;showFile();
- $('#sheet').classList.remove('hidden');setTimeout(()=>$('#fTitle').focus(),50);
- if(!it&&sample&&!$('#fTopic').value&&($('#fTitle').value.trim()||pending))fillTopic();
-}
-function closeForm(){$('#sheet').classList.add('hidden');editing=null;forceSave=false;lastFocus?.focus?.()}
-$('#cancel').onclick=closeForm;
-$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeForm()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').classList.contains('hidden'))closeForm()});
-
-$('#form').addEventListener('submit',async e=>{
- e.preventDefault();if(!col){toast('Your library isn’t connected. Open this page signed in to Claude.');return}
- const title=$('#fTitle').value.trim();if(!title)return;
- const url=$('#fUrl').value.trim();
- if(url&&!/^https?:\/\//i.test(url)){toast('Links need to start with https://');return}
+ if(it)pending=null;showFile();$('#mSheet').classList.remove('hidden');setTimeout(()=>$('#fTitle').focus(),50)}
+$('#libAdd').onclick=()=>openMat(null,false);
+$('#form').addEventListener('submit',async e=>{e.preventDefault();if(!col){toast('Open 45/space on claude.ai, signed in, to save');return}
+ const title=$('#fTitle').value.trim();if(!title)return;const url=$('#fUrl').value.trim();if(url&&!/^https?:\/\//i.test(url)){toast('Links need to start with https://');return}
  if(!forceSave){const m=findMatches({text:title,hash:pending?.hash,fileName:pending?.file.name,url},editing?.id).filter(x=>x.r<=3);
   if(m.length){const w=$('#formWarn');w.textContent=`Looks like a duplicate of “${m[0].it.title}” (${m[0].why}). Press save again to keep both.`;w.classList.remove('hidden');forceSave=true;return}}
- const btn=$('#save'),label=editing?'Save changes':'Save to library';btn.disabled=true;
- try{
-  let topic=cleanTopic($('#fTopic').value);
-  if(!topic&&(pending||editing?.driveId)){btn.textContent='Choosing a topic…';topic=await suggestTopic();$('#fTopic').value=topic}
-  const d={title,url,urlKey:url?normUrl(url):'',topic,type:$('#fType').value,where:$('#fWhere').value,
-   tags:$('#fTags').value.split(',').map(s=>s.trim()).filter(Boolean),notes:$('#fNotes').value.trim(),
-   fileName:editing?.fileName||'',fileSize:editing?.fileSize||0,hash:editing?.hash||'',assetId:editing?.assetId||'',
-   driveId:editing?.driveId||'',driveUrl:editing?.driveUrl||'',folderId:editing?.folderId||'',
-   created:editing?.created||Date.now(),updated:Date.now()};
-  if(pending){const f=pending.file;
-   d.fileName=f.name;d.fileSize=f.size;d.hash=pending.hash||await sha(f)||'';
-   if(f.size<=MAXF){
-    if(!mcp)throw{message:'Google Drive isn’t available in this view. Open the page on claude.ai.'};
-    btn.textContent='Making folder…';const folder=await topicFolder(d.topic||'Unsorted');
-    btn.textContent='Uploading to Drive…';const up=await uploadToDrive(f,folder);
-    Object.assign(d,{driveId:up.id,driveUrl:up.url,folderId:folder,where:'Google Drive',assetId:''})}
-   else toast('Over 16 MB: saved the details and fingerprint. Upload the file to Drive yourself and paste its link.')}
-  else if(editing?.driveId&&mcp&&cleanTopic(editing.topic).toLowerCase()!==(d.topic||'Unsorted').toLowerCase()){
-   btn.textContent='Moving in Drive…';const folder=await topicFolder(d.topic||'Unsorted');
-   try{await drive('update_file',{fileId:editing.driveId,parentId:folder});d.folderId=folder}catch(err){toast('Saved, but couldn’t move the file in Drive: '+driveMsg(err))}}
-  btn.textContent='Saving…';
-  await (editing?col.doc(editing.id):col.doc()).set(d);
-  toast(editing?'Saved changes':(d.driveId?`Uploaded to Drive › ${ROOT} › ${d.topic||'Unsorted'}`:'Added to your library'));
-  closeForm();setPending(null);$('#q').value='';renderCheck();
- }catch(err){toast(err?.code==='quota_exceeded'?'Your library is full. Remove some items first.':(err?.code||err?.message)?driveMsg(err):'Couldn’t save. Check your connection and try again.')}
- finally{btn.disabled=false;btn.textContent=label}
-});
-
-/* ---------- topic city ---------- */
-const svg=$('#map'),fig=$('#fig'),pill=$('#pill');
-let cur={},target={},layout=[],anim=0;
-function inRange(i){return range==='all'||(i.created||0)>=Date.now()-(+range)*DAY}
-function topicTotals(){const all={},rng={};for(const i of items){const t=topicOf(i);all[t]=(all[t]||0)+1;if(inRange(i))rng[t]=(rng[t]||0)+1}return{all,rng}}
-function computeLayout(){
- const {all,rng}=topicTotals();const topics=Object.keys(all).sort((a,b)=>all[b]-all[a]||a.localeCompare(b));
- const G=Math.max(5,Math.ceil(Math.sqrt(topics.length))+2),c0=(G-1)/2;
- const cells=[];for(let r=0;r<G;r++)for(let c=0;c<G;c++)cells.push({r,c,d:Math.hypot(r-c0,c-c0)+((r*7+c*3)%5)*.01});
- const byDist=[...cells].sort((a,b)=>a.d-b.d);topics.forEach((t,k)=>{byDist[k].t=t});
- layout=cells;layout.G=G;const max=Math.max(1,...Object.values(rng),0);
- target={};for(const t of topics)target[t]=(rng[t]||0)/max;
- return{topics,rng}}
-function frame(){
- const W=fig.clientWidth,H=fig.clientHeight;if(!W||!H)return;const G=layout.G||5;
- const s=Math.min(W*.94/(2*G),H*.6/G),a=s*.86,b=a/2,maxH=H*.38;
- const ox=W/2,oy=Math.max(maxH+18,(H-(G*s)+maxH)/2);
- const P=(x,y)=>`${x.toFixed(1)},${y.toFixed(1)}`;
- let h='';const order=[...layout].sort((p,q)=>(p.r+p.c)-(q.r+q.c)||p.c-q.c);
- for(const cell of order){const x=ox+(cell.c-cell.r)*s,y=oy+(cell.c+cell.r)*s/2;
-  if(!cell.t){h+=`<polygon points="${P(x,y-b)} ${P(x+a,y)} ${P(x,y+b)} ${P(x-a,y)}" fill="var(--g2)" stroke="var(--g3)" stroke-width="1"/>`;continue}
-  const v=cur[cell.t]||0,ht=4+v*maxH,sel=topicSel===cell.t,dim=topicSel&&!sel;
-  const [t1,t2,t3]=sel?['#5c5c5a','#2c2c2b','#141414']:['var(--t1)','var(--t2)','var(--t3)'];
-  cell.x=x;cell.top=y-ht-b;
-  h+=`<g class="t" data-t="${esc(cell.t)}" tabindex="0" role="button" aria-label="${esc(cell.t)}" opacity="${dim?.5:1}">
-   <polygon points="${P(x-a,y-ht)} ${P(x,y-ht+b)} ${P(x,y+b)} ${P(x-a,y)}" fill="${t2}"/>
-   <polygon points="${P(x,y-ht+b)} ${P(x+a,y-ht)} ${P(x+a,y)} ${P(x,y+b)}" fill="${t3}"/>
-   <polygon points="${P(x,y-ht-b)} ${P(x+a,y-ht)} ${P(x,y-ht+b)} ${P(x-a,y-ht)}" fill="${t1}" stroke="rgba(255,255,255,.5)" stroke-width="1"/></g>`}
- svg.innerHTML=h;
- if(topicSel)showPill(topicSel);else if(!pill.dataset.hover)pill.classList.add('hidden');
-}
-function animate(){
- const from={...cur},t0=performance.now(),dur=RM.matches?0:650;cancelAnimationFrame(anim);
- const keys=new Set([...Object.keys(from),...Object.keys(target)]);
- const step=now=>{const k=dur?Math.min(1,(now-t0)/dur):1,e=1-Math.pow(1-k,3);
-  for(const t of keys)cur[t]=(from[t]||0)+((target[t]||0)-(from[t]||0))*e;frame();if(k<1)anim=requestAnimationFrame(step)};
- anim=requestAnimationFrame(step)}
-function showPill(t){const cell=layout.find(c=>c.t===t);if(!cell||cell.x==null){pill.classList.add('hidden');return}
- const {rng}=topicTotals();pill.textContent=`${t} · ${rng[t]||0}`;pill.style.left=cell.x+'px';pill.style.top=Math.max(14,cell.top-6)+'px';pill.classList.remove('hidden')}
-svg.addEventListener('pointerover',e=>{const g=e.target.closest('g.t');if(g){pill.dataset.hover=1;showPill(g.dataset.t)}});
-svg.addEventListener('pointerout',e=>{if(e.target.closest('g.t')){delete pill.dataset.hover;if(topicSel)showPill(topicSel);else pill.classList.add('hidden')}});
-svg.addEventListener('click',e=>{const g=e.target.closest('g.t');if(g)selectTopic(g.dataset.t)});
-svg.addEventListener('keydown',e=>{const g=e.target.closest('g.t');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();selectTopic(g.dataset.t)}});
-const ro=new ResizeObserver(()=>frame());ro.observe(fig);
-function selectTopic(t){topicSel=topicSel===t?'':t;renderAll(false)}
-$('#clearTopic').onclick=()=>{topicSel='';renderAll(false)};
-$('#range').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;range=b.dataset.r;
- for(const x of $('#range').children)x.setAttribute('aria-pressed',x===b?'true':'false');renderAll(true)});
-
-/* ---------- overview cards ---------- */
-function renderCards(){
- const now=new Date(),days=[];for(let k=6;k>=0;k--){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-k);days.push({d,n:0})}
- for(const i of items){const c=new Date(i.created||0);for(const x of days)if(c.getFullYear()===x.d.getFullYear()&&c.getMonth()===x.d.getMonth()&&c.getDate()===x.d.getDate())x.n++}
- const wk=days.reduce((s,x)=>s+x.n,0),mx=Math.max(1,...days.map(x=>x.n));
- $('#wkNum').textContent=wk;
- $('#week').innerHTML=days.map(x=>`<div><span class="${x.n?'':'z'}" style="height:${x.n?Math.max(14,x.n/mx*100):8}%" title="${x.n}"></span><em>${x.d.toLocaleDateString(undefined,{weekday:'narrow'})}</em></div>`).join('');
- const sc=items.filter(inRange),byT={};for(const i of sc)byT[i.type||'Other']=(byT[i.type||'Other']||0)+1;
- $('#tyNum').textContent=Object.keys(byT).length;
- $('#dots').innerHTML=sc.slice(0,120).map(i=>`<i style="background:${TCOL[i.type]||TCOL.Other}"></i>`).join('')||'<span class="sm">Nothing yet</span>';
- $('#tyLeg').innerHTML=Object.entries(byT).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([t,n])=>`<span><i style="background:${TCOL[t]||TCOL.Other}"></i>${esc(t)} ${n}</span>`).join('');
- const files=sc.filter(i=>i.fileName||i.driveId),drv=sc.filter(i=>i.driveId).length,lnk=sc.filter(i=>!i.driveId&&i.url).length,oth=sc.length-drv-lnk;
- $('#drNum').textContent=files.length?Math.round(drv/files.length*100)+'%':'—';
- const tot=Math.max(1,sc.length);
- $('#meter').innerHTML=[[drv,'var(--acc)'],[lnk,'#9a9994'],[oth,'#cfcec8']].map(([n,c])=>n?`<span style="width:${n/tot*100}%;background:${c}"></span>`:'').join('');
- $('#whLeg').innerHTML=`<span><i style="background:var(--acc)"></i>Drive ${drv}</span><span><i style="background:#9a9994"></i>Links ${lnk}</span><span><i style="background:#cfcec8"></i>Notes only ${oth}</span>`;
-}
-
-/* ---------- catalog ---------- */
-function renderList(){
- const ty=$('#typeF').value,s=$('#search').value.trim().toLowerCase();
- const list=items.filter(i=>inRange(i)&&(!topicSel||topicOf(i)===topicSel)&&(!ty||i.type===ty)&&
-  (!s||[i.title,i.topic,i.notes,i.fileName,i.url,(i.tags||[]).join(' ')].join(' ').toLowerCase().includes(s)));
- const bits=[topicSel&&`topic: ${topicSel}`,range!=='all'&&`last ${range} days`,ty&&`type: ${ty}`].filter(Boolean);
- $('#filterNote').textContent=bits.length?`Showing ${list.length} · ${bits.join(' · ')}`:'';
- if(!loaded){$('#list').innerHTML='<div class="empty">Loading…</div>';return}
- if(!items.length){$('#list').innerHTML='<div class="empty">Your library is empty. Drop your first file into the glass box at the top.</div>';return}
- if(!list.length){$('#list').innerHTML='<div class="empty">Nothing matches these filters.</div>';return}
- $('#list').innerHTML=list.map(i=>{const l=link(i);return`<article class="it" data-id="${esc(i.id)}">
-  <div><h3>${l?`<a href="${esc(l)}" target="_blank" rel="noopener">${esc(i.title)}</a>`:esc(i.title)}</h3>
-   ${(i.tags||[]).length?`<div class="tags">${i.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`:''}
-   ${i.notes?`<p class="notes">${esc(i.notes)}</p>`:''}</div>
-  <div class="m">${esc(topicOf(i))}</div><div class="m">${esc(i.type||'')}${i.fileSize?' · '+size(i.fileSize):''}</div><div class="m">${day(i.created)}</div>
-  <div class="acts"><button data-a="edit">Edit</button><button data-a="del" class="del">Remove</button></div></article>`}).join('');
-}
-$('#list').addEventListener('click',async e=>{
- const b=e.target.closest('button');if(!b)return;const id=b.closest('.it').dataset.id,it=items.find(x=>x.id===id);if(!it)return;
- if(b.dataset.a==='edit')openForm(it);
+ const btn=$('#save');btn.disabled=true;const topic=$('#fTopic').value;
+ try{const d={title,url,urlKey:url?normUrl(url):'',topic,type:$('#fType').value,where:editing?.where||'Web',tags:$('#fTags').value.split(',').map(s=>s.trim()).filter(Boolean),notes:$('#fNotes').value.trim(),
+   fileName:editing?.fileName||'',fileSize:editing?.fileSize||0,hash:editing?.hash||'',assetId:editing?.assetId||'',driveId:editing?.driveId||'',driveUrl:editing?.driveUrl||'',folderId:editing?.folderId||'',created:editing?.created||Date.now(),updated:Date.now()};
+  if(pending){const f=pending.file;d.fileName=f.name;d.fileSize=f.size;d.hash=pending.hash||await sha(f)||'';
+   if(f.size<=MAXF){btn.textContent='Uploading…';const folder=await topicFolder(topic);const up=await uploadToDrive(f,folder);Object.assign(d,{driveId:up.id,driveUrl:up.url,folderId:folder,where:'Google Drive',assetId:''})}
+   else toast('Over 16 MB: saved the details and fingerprint only.')}
+  else if(editing?.driveId&&editing.topic!==topic){btn.textContent='Moving…';const folder=await topicFolder(topic);try{await call(DRIVE,'update_file',{fileId:editing.driveId,parentId:folder});d.folderId=folder}catch(err){toast('Saved, but couldn’t move it in Drive')}}
+  await (editing?col.doc(editing.id):col.doc()).set(d);toast(d.driveId&&pending?`Uploaded to Drive › 45/space › ${topic}`:'Saved');closeSheets();setPending(null);$('#q').value='';renderCheck()
+ }catch(err){toast(err?.code||err?.message?connMsg(DRIVE,err):'Couldn’t save. Try again.')}
+ btn.disabled=false;btn.textContent='Save to library'});
+function renderList(){const sj=$('#subjF').value,s=$('#search').value.trim().toLowerCase();
+ const list=items.filter(i=>(!sj||i.topic===sj)&&(!s||[i.title,i.topic,i.notes,i.fileName,i.url,(i.tags||[]).join(' ')].join(' ').toLowerCase().includes(s)));
+ $('#libSub').textContent=`${items.length} saved · filed by subject in Google Drive`;
+ if(!loadedL){$('#list').innerHTML='<div class="empty">Loading…</div>';return}
+ if(!list.length){$('#list').innerHTML=`<div class="empty">${items.length?'Nothing matches.':'Your library is empty. Drop a file into the box above.'}</div>`;return}
+ $('#list').innerHTML=list.map(i=>{const l=link(i);return`<article class="it" data-mid="${esc(i.id)}"><div><h3>${l?`<a href="${esc(l)}" target="_blank" rel="noopener">${esc(i.title)}</a>`:esc(i.title)}</h3>
+  ${(i.tags||[]).length?`<div class="tags">${i.tags.map(t=>`<span class="tg">${esc(t)}</span>`).join('')}</div>`:''}</div>
+  <div class="mm">${esc(i.topic||'')}</div><div class="mm">${esc(i.type||'')}${i.fileSize?' · '+size(i.fileSize):''}</div><div class="mm">${day(i.created)}</div>
+  <div class="acts"><button data-a="edit">Edit</button><button data-a="del" class="del">Remove</button></div></article>`}).join('')}
+$('#list').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('[data-mid]').dataset.mid,it=items.find(x=>x.id===id);if(!it)return;
+ if(b.dataset.a==='edit')openMat(it);
  if(b.dataset.a==='del'){b.textContent=it.driveId?'Remove? Drive copy stays':'Sure?';b.dataset.a='del2';setTimeout(()=>{if(b.isConnected&&b.dataset.a==='del2'){b.textContent='Remove';b.dataset.a='del'}},5000);return}
- if(b.dataset.a==='del2'){b.disabled=true;try{await col.doc(id).delete();toast(it.driveId?'Removed from the library. The file is still in Google Drive.':'Removed')}catch(err){b.disabled=false;toast('Couldn’t remove. Try again.')}}
-});
-
-function renderAll(anim){
- const {topics,rng}=computeLayout();
- if(topicSel&&!topics.includes(topicSel))topicSel='';
- const n=items.filter(inRange).length;
- $('#bigNum').textContent=loaded?n:'…';$('#navCount').textContent=loaded?items.length:'…';$('#recent').innerHTML=items.slice(0,4).map(i=>`<li>${esc(i.title)}</li>`).join('')||'<li>Nothing yet</li>';
- $('#cap').textContent=!loaded?$('#cap').textContent:(items.length?`item${n===1?'':'s'} across ${Object.keys(rng).length} topic${Object.keys(rng).length===1?'':'s'}${range==='all'?'':`, added in the last ${range} days`}.`:'Nothing saved yet. Your topics rise here as you add materials.');
- $('#topicChips').innerHTML=topics.slice(0,14).map(t=>`<button class="chip" data-t="${esc(t)}" aria-pressed="${topicSel===t}">${esc(t)}<b>${rng[t]||0}</b></button>`).join('');
- $('#clearTopic').classList.toggle('hidden',!topicSel);
- $('#topics').innerHTML=topics.filter(t=>t!=='Unsorted').map(t=>`<option value="${esc(t)}">`).join('');
- if(anim)animate();else{for(const t in target)if(cur[t]==null)cur[t]=0;animate()}
- renderCards();renderList()}
-$('#topicChips').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)selectTopic(b.dataset.t)});
-
-/* ---------- wiring ---------- */
-$('#q').addEventListener('input',renderCheck);
-$('#search').addEventListener('input',renderList);$('#typeF').addEventListener('change',renderList);
-for(const id of ['#addBtn','#navAdd','#dAdd'])$(id).onclick=()=>openForm(null,false);
-$('#dCheck').onclick=()=>{$('#top').scrollIntoView({behavior:RM.matches?'auto':'smooth'});setTimeout(()=>$('#q').focus({preventScroll:true}),350)};
-$('#dMap').onclick=()=>$('#overview').scrollIntoView({behavior:RM.matches?'auto':'smooth'});
-$('#dLib').onclick=()=>$('#library').scrollIntoView({behavior:RM.matches?'auto':'smooth'});
+ if(b.dataset.a==='del2'){b.disabled=true;try{await col.doc(id).delete();toast('Removed')}catch(err){b.disabled=false;toast('Couldn’t remove')}}});
+$('#q').addEventListener('input',renderCheck);$('#search').addEventListener('input',renderList);$('#subjF').addEventListener('change',renderList);
 const fi=$('#fileIn'),drop=$('#drop');
 drop.onclick=()=>fi.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fi.click()}};
-$('#pick').onclick=()=>fi.click();$('#unpick').onclick=()=>{setPending(null);renderCheck()};
-fi.onchange=()=>{if(fi.files[0])setPending(fi.files[0]);fi.value=''};
+$('#pick').onclick=()=>fi.click();$('#unpick').onclick=()=>{setPending(null);renderCheck()};fi.onchange=()=>{if(fi.files[0])setPending(fi.files[0]);fi.value=''};
 ['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('on')}));
 ['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('on')}));
 drop.addEventListener('drop',e=>{const f=e.dataTransfer?.files?.[0];if(f)setPending(f)});
-function tick(){const d=new Date(),m=d.getMinutes(),h=d.getHours()%12+m/60;
- $('#hM').setAttribute('transform',`rotate(${m*6} 30 30)`);$('#hH').setAttribute('transform',`rotate(${h*30} 30 30)`);
- $('#date').textContent=`${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`}
-tick();const clk=setInterval(tick,30000);
-renderAll(false);
 
+/* ---------- boot ---------- */
+go(location.hash.slice(1)||'today');
 (async()=>{
- if(!window.claude?.use){$('#cap').textContent='Open this page on claude.ai to use your library.';return}
+ if(!window.claude?.use){$('#sync').textContent='open on claude.ai to use';return}
  const [d,u,m,s]=await Promise.all([claude.use('db'),claude.use('user'),claude.use('mcp'),claude.use('sample')]);
- mcp=m;sample=s;
- if(mcp)mcp.listTools().then(r=>{fileArgs=!!r?.fileArgs}).catch(()=>{});
- const id=u?await u.id():null;
- if(!d||!id){$('#cap').textContent='Sign in to Claude to open your library.';return}
- db=d;col=db.collection('data/users/'+id);
- const timer=setTimeout(()=>{if(!loaded)$('#cap').textContent='Can’t reach your library yet. Check your connection.'},10000);
- col.onSnapshot(snap=>{
-  const all=snap.docs.map(x=>({id:x.id,...x.data()}));
-  const st=all.find(x=>x.id==='_settings');if(st)settings={rootId:st.rootId||'',folders:{...(st.folders||{})}};
-  items=all.filter(x=>x.id!=='_settings').sort((p,q)=>(q.created||0)-(p.created||0));
-  if(!snap.metadata.fromCache){loaded=true;clearTimeout(timer)}else if(items.length)loaded=true;
-  showDrive();renderAll(true);renderCheck();
- },err=>{clearTimeout(timer);$('#cap').textContent='Lost the connection to your library. Reload to try again.'});
+ mcp=m;sample=s;setSync();if(mcp){mcp.listTools().then(r=>{fileArgs=!!r?.fileArgs}).catch(()=>{});loadCal()}
+ uid=u?await u.id():null;if(!d||!uid){$('#sync').textContent='sign in to Claude to use';return}
+ db=d;col=db.collection('data/users/'+uid);spaceDoc=db.doc('data/users/'+uid+'/space');tcol=spaceDoc.collection('tasks');
+ const timer=setTimeout(()=>{if(!loadedT)$('#sync').textContent='can’t reach your data yet'},10000);
+ col.onSnapshot(snap=>{const all=snap.docs.map(x=>({id:x.id,...x.data()}));const st=all.find(x=>x.id==='_settings');if(st)settings={rootId:st.rootId||'',folders:{...(st.folders||{})}};
+  items=all.filter(x=>x.id!=='_settings'&&x.id!=='space').sort((p,q)=>(q.created||0)-(p.created||0));if(!snap.metadata.fromCache||items.length)loadedL=true;showDrive();render()},()=>{});
+ tcol.onSnapshot(snap=>{tasks=snap.docs.map(x=>({id:x.id,...x.data()}));if(!snap.metadata.fromCache){loadedT=true;clearTimeout(timer)}else if(tasks.length)loadedT=true;render()},()=>{clearTimeout(timer);$('#sync').textContent='lost connection. reload to retry'});
+ spaceDoc.onSnapshot(snap=>{if(snap.exists){const v=snap.data();space={core:{...(v.core||{})},imported:!!v.imported,calId:v.calId||''}}
+  $('#importBanner').classList.toggle('hidden',!!space.imported||!snap.exists&&snap.metadata.fromCache);if(view==='core')renderCore()},()=>{});
 })();
 }
 </script>
