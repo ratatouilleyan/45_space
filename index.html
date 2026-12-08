@@ -4,123 +4,216 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Learning Library</title>
-<meta name="claude:search" content="A personal library for learning materials that works on a laptop and a phone. Drop in a file or paste a title or link and it first checks whether you already saved it, by file fingerprint, link and similar titles, then lets you add it with topic, tags and notes. Saved files and links are listed in a searchable, filterable catalog, like a card catalog or a personal knowledge base.">
+<meta name="claude:search" content="A personal library for learning materials that works on a laptop and a phone. Drop in a file or paste a title or link and it checks whether you already saved it, then uploads it to Google Drive into a folder per topic. A dusk landscape hero with a frosted-glass search box, a 3D map of topics as rising towers, small stat cards and a searchable catalog, in blue and violet, like a card catalog or personal knowledge base.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@200;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* VOICE: calm, quick, a study tool you open between classes.
-   IDEA: a library card catalog with a highlighter: the check slip comes first.
-   PICTURE: the big "have I saved this?" slip at the top is the working thing.
-   COLOUR and TYPE: ink navy band, highlighter yellow accent, white paper; Literata titles, Inter text.
-   LAYOUT: check band on top, add form beneath when needed, catalog list below. */
+/* VOICE: quiet, precise, a little cinematic; a study tool you enjoy opening.
+   IDEA: a library at dusk: you arrive, ask "have I saved this?", then look over your shelves as a city of topics.
+   PICTURE: a blue-violet dusk landscape with a glowing orb behind a frosted-glass check box; below, an isometric city where each topic is a tower.
+   COLOUR and TYPE: indigo night, periwinkle and violet light, electric blue accent on white paper; Instrument Serif headline, Inter UI, JetBrains Mono labels.
+   LAYOUT: full-bleed hero, Swiss grid overview (big count left, tower map right, three cards), hairline catalog, floating dock. */
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0e1424);--ink:light-dark(#141b2e,#e8ecf6);--mut:light-dark(#5a6378,#9aa4bb);
---band:light-dark(#14213d,#0a1020);--bandInk:#f3f5fb;--hi:#ffd23f;--hiInk:#1a1400;
---card:light-dark(#f4f6fb,#161e33);--line:light-dark(#dde2ee,#26304a);--bad:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1d6b3a,#7fd69b)}
+--paper:light-dark(#f7f7fc,#090a1c);--card:light-dark(#ffffff,#11132b);--ink:light-dark(#0d0f1f,#eceefe);--mut:light-dark(#5d6280,#9aa0c4);
+--line:light-dark(#e3e4f0,#23264a);--acc:light-dark(#3047ff,#7d8bff);--vio:light-dark(#7a52ff,#a58bff);--soft:light-dark(#ecebff,#1b1d40);
+--t1:light-dark(#dfe3ff,#2b2f66);--t2:light-dark(#c3caff,#22265a);--t3:light-dark(#a9b2ff,#1a1d4a);--g1:light-dark(#ffffff,#161936);--g2:light-dark(#ececf6,#10122a);--g3:light-dark(#e2e2ef,#0c0e22);
+--bad:light-dark(#c62828,#ff8a80);--mono:"JetBrains Mono",ui-monospace,monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
-.wrap{max-width:1000px;margin:0 auto}
-h1,h2{font-family:Literata,Georgia,serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
-h1{font-size:clamp(32px,5vw,48px)}h2{font-size:24px}
-.top{background:var(--band);color:var(--bandInk)}
-.top p.sub{margin:8px 0 22px;color:#c4cbe0;max-width:60ch}
-.top p.sub b{color:var(--hi);font-weight:600}
-.slip{background:#fff;color:#141b2e;border-radius:14px;padding:18px;box-shadow:0 10px 30px #0006}
-.slip label.lb{font-weight:600;display:block;margin-bottom:8px}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-input,select,textarea{font:inherit;font-size:16px;color:inherit;background:transparent;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;width:100%;min-height:44px}
-.slip input{border-color:#cfd6e6;background:#fff;color:#141b2e}
-input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,.drop:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
-button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-button.pri{background:var(--hi);border-color:var(--hi);color:var(--hiInk)}
-button.ghost{background:transparent}
-button.danger{color:var(--bad)}
-.drop{margin-top:12px;border:2px dashed #b9c3da;border-radius:12px;padding:18px;text-align:center;color:#4a5570;cursor:pointer}
-.drop.on{border-color:#141b2e;background:#fff7d1}
-.drop b{color:#141b2e}
-#res{margin-top:14px}
-.verdict{border-radius:10px;padding:12px 14px;font-weight:600}
-.verdict.new{background:#e5f5ea;color:#16502c}.verdict.dup{background:#fff1c2;color:#5c4400}
-.hit{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 2px;border-bottom:1px solid #e4e8f1}
-.hit small{display:block;color:#5a6378}
-.why{background:var(--hi);color:var(--hiInk);border-radius:6px;padding:2px 8px;font-size:13px;white-space:nowrap}
-.stats{margin-top:18px;color:#c4cbe0;font-size:14px}.stats a{color:var(--hi)}
-section.form{border-bottom:1px solid var(--line)}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
-.grid .full{grid-column:1/-1}
-.grid label{font-size:14px;font-weight:600;display:block}
-.grid label span{display:block;margin-bottom:5px}
-.filebox{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border:1.5px dashed var(--line);border-radius:10px}
-.note{font-size:13px;color:var(--mut)}
-.warn{color:var(--bad);font-weight:600;margin-top:10px}
-.bar{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px;margin:16px 0}
-.item{background:var(--card);border-radius:12px;padding:14px 16px;margin-bottom:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}
-.item h3{margin:0;font-size:17px;line-height:1.3}
-.item h3 a{color:inherit;text-decoration-color:var(--hi);text-decoration-thickness:3px;text-underline-offset:3px}
-.meta{font-size:13px;color:var(--mut)}
-.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
-.tag{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:1px 9px;background:var(--bg)}
-.item .acts{display:flex;gap:6px;align-items:flex-start}
-.item .acts button{min-height:36px;padding:0 10px;font-size:14px}
-.notes{grid-column:1/-1;font-size:14px;white-space:pre-wrap;margin:2px 0 0}
-.empty{padding:28px;text-align:center;color:var(--mut);border:1.5px dashed var(--line);border-radius:12px}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
-#toast.show{opacity:1}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.lbl{font:500 12px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;width:100%;min-height:44px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:500;cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.ghost{background:transparent}
 .hidden{display:none!important}
-@media(prefers-reduced-motion:reduce){#toast{transition:none}}
-@media(max-width:600px){.grid,.bar{grid-template-columns:minmax(0,1fr)}.item{grid-template-columns:minmax(0,1fr)}}
+/* hero */
+.hero{position:relative;overflow:hidden;color:#fff;min-height:clamp(600px,88vh,780px);display:flex;flex-direction:column;
+ background:linear-gradient(180deg,#070a2e 0%,#17206e 30%,#4b4fd6 56%,#9b86f5 72%,#e3d4ff 84%,#f4ecff 100%)}
+.hero svg.land{position:absolute;left:0;right:0;bottom:0;width:100%;height:46%;pointer-events:none}
+.orb{position:absolute;left:50%;top:50%;width:min(520px,80vw);aspect-ratio:1;transform:translate(-50%,-38%);border-radius:50%;
+ background:radial-gradient(circle at 35% 30%,#ffffff 0%,#d7ccff 18%,#8f7bff 48%,#4a3fd6 72%,transparent 74%);filter:blur(2px);opacity:.55;animation:float 9s ease-in-out infinite}
+@keyframes float{50%{transform:translate(-50%,-42%)}}
+.nav{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px max(4vw,16px);font:13px var(--mono);flex-wrap:wrap}
+.nav a{color:#dfe2ff;text-decoration:none;margin-right:18px}.nav a:hover{color:#fff}
+.nav .brand{color:#fff;margin-right:22px}
+.nav .r{display:flex;gap:8px;align-items:center}
+.nav .pill{background:rgba(255,255,255,.12);padding:7px 12px;border-radius:8px}
+.nav .go{background:var(--acc);color:#fff;border:0;padding:7px 14px;border-radius:8px;font:13px var(--mono);cursor:pointer;min-height:34px}
+.heroIn{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px max(5vw,16px) 64px}
+.star{width:28px;height:36px;margin-bottom:14px;opacity:.9}
+h1{font:400 clamp(42px,6.4vw,78px)/1.02 "Instrument Serif",Georgia,serif;margin:0;text-wrap:balance;text-shadow:0 2px 30px rgba(10,10,60,.35)}
+.heroIn p{font:14px/1.6 var(--mono);margin:14px 0 26px;color:#e8e6ff;max-width:52ch}
+.heroIn p i{font-family:"Instrument Serif",serif;font-size:17px}
+.glass{width:min(660px,100%);text-align:left;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.38);border-radius:24px;padding:14px;
+ backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);box-shadow:0 24px 60px rgba(12,10,60,.35)}
+.glass input{background:rgba(255,255,255,.94);border:0;color:#0d0f1f;border-radius:14px;font-size:17px;padding:14px 16px}
+.drop{margin-top:10px;border:1.5px dashed rgba(255,255,255,.6);border-radius:14px;padding:14px;text-align:center;font:13px var(--mono);color:#f2f0ff;cursor:pointer}
+.drop.on{background:rgba(255,255,255,.2);border-color:#fff}
+#res:not(:empty){margin-top:10px;background:rgba(255,255,255,.95);color:#0d0f1f;border-radius:14px;padding:14px}
+.verdict{font-weight:600;display:flex;align-items:center;gap:8px}
+.verdict::before{content:"";width:10px;height:10px;border-radius:50%;background:#2fbf71;flex:none}
+.verdict.dup::before{background:#ff9f1c}
+.hit{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #eceaf6}
+.hit a{color:#3047ff}.hit small{display:block;color:#666b86;font:12px var(--mono)}
+.why{font:12px var(--mono);background:#ecebff;color:#3a2bd1;border-radius:6px;padding:3px 8px;white-space:nowrap}
+#res .btn{min-height:40px;font-size:14px}#res .btn:not(.pri){background:#fff;border-color:#dcdcec;color:#0d0f1f}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+/* overview */
+.ov{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(20px,3vw,40px);align-items:stretch}
+.big{font:200 clamp(88px,14vw,168px)/.9 Inter,sans-serif;color:var(--acc);letter-spacing:-.04em;margin:18px 0 8px}
+.cap{font-size:17px;max-width:28ch}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.chip{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font:13px var(--mono);cursor:pointer;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip b{font-weight:500;color:var(--acc);margin-left:6px}.chip[aria-pressed=true] b{color:inherit;opacity:.7}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.fig{position:relative;min-height:360px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig g.t{cursor:pointer}.fig g.t:focus-visible{outline:none}.fig g.t:focus-visible polygon{stroke:var(--acc);stroke-width:2}
+#pill{position:absolute;transform:translate(-50%,-100%);background:var(--ink);color:var(--paper);font:12px var(--mono);padding:5px 9px;border-radius:7px;white-space:nowrap;pointer-events:none}
+.mapHead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+.cards .panel{min-height:190px;display:flex;flex-direction:column}
+.num{font:500 30px/1.1 Inter;margin:8px 0 2px}.sm{font-size:13px;color:var(--mut)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:auto;align-items:end;height:84px}
+.week div{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.week span{width:10px;border-radius:6px;background:var(--acc);min-height:6px}.week span.z{background:var(--soft)}
+.week em{font:11px var(--mono);font-style:normal;color:var(--mut)}
+.dots{display:grid;grid-template-columns:repeat(auto-fill,10px);gap:5px;margin-top:auto}
+.dots i{width:10px;height:10px;border-radius:50%;display:block}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font:11px var(--mono);color:var(--mut);margin-top:10px}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+.meter{display:flex;height:10px;border-radius:999px;overflow:hidden;background:var(--soft);margin-top:auto}
+.meter span{height:100%}
+/* catalog */
+.libHead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px) minmax(0,170px) auto;gap:10px;align-items:end;border-bottom:1px solid var(--ink);padding-bottom:14px}
+.libHead h2{font:400 44px/1 "Instrument Serif",serif;margin:0}
+.it{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,150px) minmax(0,110px) minmax(0,110px) auto;gap:14px;align-items:start;padding:16px 0;border-bottom:1px solid var(--line)}
+.it h3{margin:0;font-size:17px;font-weight:500;line-height:1.35}
+.it h3 a{color:inherit;text-decoration:none;background:linear-gradient(var(--acc),var(--acc)) 0 100%/0 1.5px no-repeat;transition:background-size .25s}
+.it h3 a:hover{background-size:100% 1.5px}.it h3 a::after{content:" ↗";color:var(--acc);font-size:14px}
+.it .m{font:12px var(--mono);color:var(--mut);padding-top:3px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.tag{font:11px var(--mono);border-radius:6px;padding:2px 7px;background:var(--soft);color:var(--vio)}
+.notes{font-size:14px;color:var(--mut);margin:6px 0 0;white-space:pre-wrap}
+.acts{display:flex;gap:6px}.acts button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:13px;cursor:pointer}
+.acts .del{color:var(--bad)}
+.empty{padding:40px 20px;text-align:center;color:var(--mut);font:14px var(--mono)}
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(8,8,40,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px}
+.sheet .in{width:min(720px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--paper);border-radius:24px;padding:24px;box-shadow:0 30px 80px rgba(0,0,30,.4)}
+.sheet h2{font:400 36px/1 "Instrument Serif",serif;margin:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}.grid .full{grid-column:1/-1}
+.grid label>span,.fl{font-size:13px;font-weight:500;display:block;margin-bottom:5px}
+.filebox{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;font:13px var(--mono)}
+.note{font-size:13px;color:var(--mut)}.warn{color:var(--bad);font-weight:500;margin-top:8px}
+/* dock */
+.dock{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:15;display:flex;gap:4px;padding:6px;background:#0d0f1f;border-radius:18px;box-shadow:0 12px 30px rgba(0,0,30,.35)}
+.dock button,.dock a{width:46px;height:46px;border-radius:13px;border:0;background:transparent;color:#c9ccf0;display:grid;place-items:center;cursor:pointer}
+.dock button:hover,.dock a:hover{background:#23264a;color:#fff}.dock .add{background:var(--acc);color:#fff}
+.dock svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;z-index:30}
+#toast.show{opacity:1}
+@media(prefers-reduced-motion:reduce){.orb{animation:none}#toast,.it h3 a{transition:none}}
+@media(max-width:860px){.ov{grid-template-columns:minmax(0,1fr)}.libHead{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.libHead h2{grid-column:1/-1}}
+@media(max-width:600px){.cards,.grid{grid-template-columns:minmax(0,1fr)}.it{grid-template-columns:minmax(0,1fr);gap:4px}.it .m{padding:0}.libHead{grid-template-columns:minmax(0,1fr)}.nav a:not(.brand){display:none}.fig{min-height:300px}}
 </style>
 </head>
 <body>
-<header class="top band">
- <div class="wrap">
-  <h1>Learning Library</h1>
-  <p class="sub">Everything you study, in one place on your Mac and your phone. <b>Check first</b>, then add: files go straight into your Google Drive, sorted into a folder per topic.</p>
-  <div class="slip">
-   <label class="lb" for="q">Have I saved this already?</label>
-   <input id="q" type="search" autocomplete="off" placeholder="Type a title, topic or paste a link">
-   <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose a file to check"><b>Drop a file here</b> or tap to choose one. It's checked by its exact contents, so a renamed copy is still caught.</div>
+<header class="hero" id="top">
+ <div class="orb" aria-hidden="true"></div>
+ <svg class="land" viewBox="0 0 1440 360" preserveAspectRatio="none" aria-hidden="true">
+  <defs><linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d63e6"/><stop offset="1" stop-color="#3a35a8"/></linearGradient>
+  <linearGradient id="m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f3aa8"/><stop offset="1" stop-color="#1f1d6a"/></linearGradient>
+  <linearGradient id="m3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1a5c"/><stop offset="1" stop-color="#0b0a2a"/></linearGradient></defs>
+  <path d="M0 200 L120 150 L230 175 L360 95 L470 160 L560 130 L700 175 L820 110 L930 150 L1060 80 L1180 150 L1300 120 L1440 165 L1440 360 L0 360Z" fill="url(#m1)" opacity=".75"/>
+  <path d="M0 250 L160 205 L300 235 L420 180 L540 230 L680 210 L790 245 L900 195 L1040 235 L1170 190 L1300 230 L1440 205 L1440 360 L0 360Z" fill="url(#m2)"/>
+  <path d="M0 300 L280 278 L640 296 L720 288 L800 296 L1160 278 L1440 300 L1440 360 L0 360Z" fill="url(#m3)"/>
+  <path d="M700 290 L740 290 L900 360 L540 360Z" fill="#0a0926" opacity=".8"/>
+ </svg>
+ <nav class="nav"><div><a class="brand" href="#top">learning.library</a><a href="#overview">topics</a><a href="#library">library</a><a id="navDrive" class="hidden" href="#" target="_blank" rel="noopener">drive</a></div>
+  <div class="r"><span class="pill" id="navCount">…</span><button class="go" id="navAdd">add material</button></div></nav>
+ <div class="heroIn">
+  <svg class="star" viewBox="0 0 28 36" aria-hidden="true"><path d="M14 0 L15.6 12 L28 14 L15.6 16 L14 36 L12.4 16 L0 14 L12.4 12Z" fill="#fff"/></svg>
+  <h1>Have I saved this already?</h1>
+  <p>A <i>(carefully)</i> kept library of everything you study. Check first, then file it away in Google Drive.</p>
+  <div class="glass">
+   <input id="q" type="search" autocomplete="off" placeholder="Type a title or topic, or paste a link" aria-label="Title, topic or link to check">
+   <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose a file to check">drop a file here · or tap to choose one</div>
    <input id="fileIn" type="file" class="hidden">
    <div id="res" aria-live="polite"></div>
   </div>
-  <div class="stats"><span id="stats">Connecting to your library…</span> <span id="drive"></span></div>
  </div>
 </header>
 
-<section class="form band hidden" id="formSec">
+<section class="band" id="overview">
  <div class="wrap">
-  <div class="row" style="justify-content:space-between"><h2 id="formTitle">Add material</h2><button class="ghost" id="cancel">Cancel</button></div>
+  <div class="ov">
+   <div>
+    <div class="lbl">Your library</div>
+    <div class="big" id="bigNum">0</div>
+    <div class="cap" id="cap">Connecting to your library…</div>
+    <div class="chips" id="range" role="group" aria-label="Time range">
+     <button class="chip" data-r="all" aria-pressed="true">All time</button><button class="chip" data-r="30" aria-pressed="false">Last 30 days</button><button class="chip" data-r="7" aria-pressed="false">Last 7 days</button>
+    </div>
+   </div>
+   <div class="panel">
+    <div class="mapHead"><span class="lbl">Topics · tap a tower to filter</span><button class="chip hidden" id="clearTopic">Show all topics</button></div>
+    <div class="fig" id="fig"><svg id="map" role="img" aria-label="Your topics as towers; taller towers hold more materials"></svg><div id="pill" class="hidden"></div></div>
+    <div class="chips" id="topicChips"></div>
+   </div>
+  </div>
+  <div class="cards">
+   <div class="panel"><span class="lbl">Added this week</span><div class="num" id="wkNum">0</div><div class="sm">items in the last 7 days</div><div class="week" id="week"></div></div>
+   <div class="panel"><span class="lbl">By type</span><div class="num" id="tyNum">0</div><div class="sm">kinds of material</div><div class="dots" id="dots"></div><div class="legend" id="tyLeg"></div></div>
+   <div class="panel"><span class="lbl">Where it lives</span><div class="num" id="drNum">0%</div><div class="sm">of files are in Google Drive</div><div class="meter" id="meter"></div><div class="legend" id="whLeg"></div></div>
+  </div>
+ </div>
+</section>
+
+<main class="band" id="library" style="padding-top:8px">
+ <div class="wrap">
+  <div class="libHead">
+   <h2>Library</h2>
+   <input id="search" type="search" placeholder="Search titles, tags, notes" aria-label="Search library">
+   <select id="typeF" aria-label="Filter by type"></select>
+   <button class="btn pri" id="addBtn">Add material</button>
+  </div>
+  <div id="filterNote" class="lbl" style="margin-top:12px"></div>
+  <div id="list"></div>
+ </div>
+</main>
+
+<div class="sheet hidden" id="sheet" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+ <div class="in">
+  <div class="row" style="justify-content:space-between"><h2 id="formTitle">Add material</h2><button class="btn ghost" id="cancel">Close</button></div>
   <form id="form" class="grid">
-   <label class="full"><span>Title</span><input id="fTitle" required placeholder="e.g. Linear algebra – lecture 4 notes"></label>
-   <label class="full"><span>Link (optional)</span><input id="fUrl" type="url" placeholder="https://… Google Drive, YouTube, Claude chat, article"></label>
-   <div><label for="fTopic" style="font-size:14px;font-weight:600;display:block;margin-bottom:5px">Topic (becomes the Drive folder)</label><div class="row" style="flex-wrap:nowrap"><input id="fTopic" list="topics" placeholder="Leave blank and Claude picks one"><button type="button" class="ghost" id="sug">Suggest</button></div><datalist id="topics"></datalist></div>
+   <label class="full"><span>Title</span><input id="fTitle" required placeholder="e.g. Linear algebra, lecture 4 notes"></label>
+   <label class="full"><span>Link (optional)</span><input id="fUrl" type="url" placeholder="https:// Google Drive, YouTube, Claude chat, article"></label>
+   <div><label class="fl" for="fTopic">Topic (becomes the Drive folder)</label><div class="row" style="flex-wrap:nowrap"><input id="fTopic" list="topics" placeholder="Blank: Claude picks one"><button type="button" class="btn" id="sug">Suggest</button></div><datalist id="topics"></datalist></div>
    <label><span>Type</span><select id="fType"></select></label>
    <label><span>Original lives on</span><select id="fWhere"></select></label>
    <label><span>Tags (comma separated)</span><input id="fTags" placeholder="exam, week 3"></label>
    <label class="full"><span>Notes</span><textarea id="fNotes" rows="3" placeholder="What it covers, why it's useful"></textarea></label>
    <div class="full">
-    <div class="filebox"><span id="fFile" class="note">No file attached.</span><button type="button" class="ghost" id="pick">Attach file</button><button type="button" class="ghost hidden" id="unpick">Remove</button></div>
-    <p class="note">Any file up to 16 MB is uploaded to Google Drive › Learning Library › your topic. For bigger files, upload them to Drive yourself and paste the link above; the app still records the fingerprint so duplicates are caught.</p>
+    <div class="filebox"><span id="fFile">No file attached.</span><button type="button" class="btn" id="pick">Attach file</button><button type="button" class="btn ghost hidden" id="unpick">Remove</button></div>
+    <p class="note">Files up to 16 MB upload to Google Drive › Learning Library › your topic. For bigger files, upload them to Drive yourself and paste the link; the fingerprint is still saved so duplicates are caught.</p>
    </div>
-   <div class="full"><div id="formWarn" class="warn hidden"></div>
-    <div class="row" style="margin-top:6px"><button class="pri" id="save" type="submit">Save to library</button></div></div>
+   <div class="full"><div id="formWarn" class="warn hidden"></div><div class="row" style="margin-top:6px"><button class="btn pri" id="save" type="submit">Save to library</button></div></div>
   </form>
  </div>
-</section>
+</div>
 
-<main class="band">
- <div class="wrap">
-  <div class="row" style="justify-content:space-between"><h2>Your library</h2><button class="pri" id="addBtn">Add material</button></div>
-  <div class="bar">
-   <input id="search" type="search" placeholder="Search titles, tags, notes" aria-label="Search library">
-   <select id="topicF" aria-label="Filter by topic"></select>
-   <select id="typeF" aria-label="Filter by type"></select>
-  </div>
-  <div id="list"></div>
- </div>
-</main>
+<nav class="dock" aria-label="Quick actions">
+ <button id="dCheck" title="Check" aria-label="Check if saved"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+ <button id="dMap" title="Topics" aria-label="Topics"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5-8 4.5-8-4.5z"/><path d="M4 12l8 4.5 8-4.5"/><path d="M4 16.5l8 4.5 8-4.5"/></svg></button>
+ <button id="dAdd" class="add" title="Add" aria-label="Add material"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+ <button id="dLib" title="Library" aria-label="Library"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></svg></button>
+ <a id="dDrive" href="#" target="_blank" rel="noopener" title="Google Drive folder" aria-label="Open Google Drive folder" class="hidden"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></a>
+</nav>
 <div id="toast" role="status"></div>
 
 <script>
@@ -129,14 +222,17 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DRIVE='Google Drive',ROOT='Learning Library',FOLDER='application/vnd.google-apps.folder';
 const TYPES=['PDF','Notes','Article','Video','Book','Course','Claude chat','Slides','Image','Other'];
+const TCOL={PDF:'#3047ff',Notes:'#7a52ff',Article:'#22a6f2',Video:'#e0459b',Book:'#5a3fd1',Course:'#16b3a3','Claude chat':'#d9773b',Slides:'#9b7bff',Image:'#5fc9ff',Other:'#a3a7c4'};
 const WHERE=['Google Drive','Web','Claude','Mac','Phone','Paper','Stored here'];
 const MIME={pdf:'application/pdf',md:'text/markdown',markdown:'text/markdown',txt:'text/plain',csv:'text/csv',json:'application/json',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',heic:'image/heic',mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',mp3:'audio/mpeg',m4a:'audio/mp4',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',ppt:'application/vnd.ms-powerpoint',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',epub:'application/epub+zip',zip:'application/zip',key:'application/vnd.apple.keynote',pages:'application/vnd.apple.pages'};
 const KIND={pdf:'PDF',md:'Notes',markdown:'Notes',txt:'Notes',doc:'Notes',docx:'Notes',pages:'Notes',ppt:'Slides',pptx:'Slides',key:'Slides',png:'Image',jpg:'Image',jpeg:'Image',gif:'Image',webp:'Image',heic:'Image',mp4:'Video',webm:'Video',mov:'Video',epub:'Book'};
 const STOP=new Set(['the','an','of','and','to','in','for','on','with','by','pdf','copy','final','new','v1','v2','v3']);
-const MAXF=16*1048576;
+const MAXF=16*1048576,DAY=864e5;
+const RM=matchMedia('(prefers-reduced-motion:reduce)');
 $('#fType').innerHTML=TYPES.map(t=>`<option>${t}</option>`).join('');
 $('#fWhere').innerHTML=WHERE.map(t=>`<option>${t}</option>`).join('');
-let db=null,col=null,mcp=null,sample=null,fileArgs=false,items=[],settings={folders:{}},loaded=false,pending=null,editing=null,forceSave=false;
+$('#typeF').innerHTML='<option value="">All types</option>'+TYPES.map(t=>`<option>${t}</option>`).join('');
+let db=null,col=null,mcp=null,sample=null,fileArgs=false,items=[],settings={folders:{}},loaded=false,pending=null,editing=null,forceSave=false,range='all',topicSel='';
 
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),4500)};
 const ext=n=>(String(n||'').match(/\.([a-z0-9]+)$/i)||[,''])[1].toLowerCase();
@@ -152,6 +248,7 @@ function sim(a,b){const A=toks(a),B=toks(b);if(!A.size||!B.size)return 0;let n=0
 async function sha(file){try{const h=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());return[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}catch(e){return null}}
 const cleanTopic=t=>String(t||'').replace(/[\/\\]+/g,'-').replace(/\s+/g,' ').trim().slice(0,60);
 const q1=s=>String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+const topicOf=i=>i.topic||'Unsorted';
 
 /* ---------- Google Drive ---------- */
 function driveMsg(e){const c=e?.code;
@@ -189,8 +286,8 @@ async function uploadToDrive(file,folderId){
   p=await drive('create_file',{...base,base64Content:await b64(file)})}
  if(!p.id)throw{message:'Drive didn’t return the new file'};
  return{id:p.id,url:p.viewUrl||`https://drive.google.com/file/d/${p.id}/view`}}
-function showDrive(){const el=$('#drive');el.textContent='';if(!settings.rootId)return;
- const a=document.createElement('a');a.href='https://drive.google.com/drive/folders/'+encodeURIComponent(settings.rootId);a.target='_blank';a.rel='noopener';a.textContent='Open the Drive folder';el.append('· ',a)}
+function showDrive(){if(!settings.rootId)return;const u='https://drive.google.com/drive/folders/'+encodeURIComponent(settings.rootId);
+ for(const a of [$('#navDrive'),$('#dDrive')]){a.href=u;a.classList.remove('hidden')}}
 
 /* ---------- Claude picks a topic ---------- */
 async function suggestTopic(){
@@ -208,22 +305,21 @@ Pick the folder. Reuse an existing folder name exactly if the item belongs there
 Reply with JSON only: {"topic":"..."}`;
  try{const r=await sample.json(prompt,{modelTier:'quick'});return cleanTopic(r?.topic)}catch(e){return''}}
 async function fillTopic(){const b=$('#sug');if(!$('#fTitle').value.trim()&&!pending)return;b.disabled=true;b.textContent='Thinking…';
- const t=await suggestTopic();b.disabled=false;b.textContent='Suggest';if(t)$('#fTopic').value=t;else if(!sample)toast('Topic suggestions aren’t available here.')}
-$('#sug').onclick=fillTopic;
+ const t=await suggestTopic();b.disabled=false;b.textContent='Suggest';if(t&&!$('#fTopic').value.trim())$('#fTopic').value=t;else if(!sample)toast('Topic suggestions aren’t available here.')}
+$('#sug').onclick=()=>{$('#fTopic').value='';fillTopic()};
 
 /* ---------- duplicate check ---------- */
 function findMatches({text='',hash=null,fileName='',url=''},skip){
  const t=text.trim(),uk=normUrl(url||(isUrl(t)?t:'')),out=[];
  for(const it of items){if(it.id===skip)continue;let why='',r=9;
-  if(hash&&it.hash===hash){why='Same file';r=0}
-  else if(uk&&it.urlKey===uk){why='Same link';r=1}
-  else if(fileName&&it.fileName&&it.fileName.toLowerCase()===fileName.toLowerCase()){why='Same file name';r=2}
+  if(hash&&it.hash===hash){why='same file';r=0}
+  else if(uk&&it.urlKey===uk){why='same link';r=1}
+  else if(fileName&&it.fileName&&it.fileName.toLowerCase()===fileName.toLowerCase()){why='same file name';r=2}
   else{const s=Math.max(t&&!isUrl(t)?sim(t,it.title):0,fileName?sim(fileName,it.title):0,fileName&&it.fileName?sim(fileName,it.fileName):0);
-   if(s>=.6){why='Similar title';r=3}
-   else if(t.length>=3&&!isUrl(t)&&[it.title,it.topic,(it.tags||[]).join(' '),it.fileName].join(' ').toLowerCase().includes(t.toLowerCase())){why='Mentions it';r=4}}
+   if(s>=.6){why='similar title';r=3}
+   else if(t.length>=3&&!isUrl(t)&&[it.title,it.topic,(it.tags||[]).join(' '),it.fileName].join(' ').toLowerCase().includes(t.toLowerCase())){why='mentions it';r=4}}
   if(why)out.push({it,why,r})}
- return out.sort((a,b)=>a.r-b.r).slice(0,8)}
-
+ return out.sort((a,b)=>a.r-b.r).slice(0,6)}
 function link(it){if(it.driveUrl&&/^https:\/\//i.test(it.driveUrl))return it.driveUrl;if(it.assetId)return'/_blob/'+it.assetId;if(it.url&&/^https:\/\//i.test(it.url))return it.url;return''}
 function renderCheck(){
  const q=$('#q').value,res=$('#res');
@@ -231,10 +327,9 @@ function renderCheck(){
  if(!loaded){res.innerHTML='<div class="verdict dup">Still loading your library…</div>';return}
  const m=findMatches({text:q,hash:pending?.hash,fileName:pending?.file.name});
  const strong=m.some(x=>x.r<=2);
- let h=m.length?`<div class="verdict dup">${strong?'You already have this.':'You may already have this. Check these first:'}</div>`
-  :`<div class="verdict new">Not in your library yet.</div>`;
+ let h=m.length?`<div class="verdict dup">${strong?'You already have this.':'You may already have this. Check these first:'}</div>`:`<div class="verdict">Not in your library yet.</div>`;
  h+=m.map(({it,why})=>{const l=link(it);return`<div class="hit"><div>${l?`<a href="${esc(l)}" target="_blank" rel="noopener">${esc(it.title)}</a>`:esc(it.title)}<small>${esc([it.type,it.topic,day(it.created)].filter(Boolean).join(' · '))}</small></div><span class="why">${why}</span></div>`}).join('');
- h+=`<div class="row" style="margin-top:12px"><button class="${strong?'ghost':'pri'}" id="addFromCheck">${m.length?'Add anyway':'Add it'}</button><button class="ghost" id="clearCheck">Clear</button></div>`;
+ h+=`<div class="row" style="margin-top:12px"><button class="btn ${strong?'':'pri'}" id="addFromCheck">${m.length?'Add anyway':'Add it'}</button><button class="btn" id="clearCheck">Clear</button></div>`;
  res.innerHTML=h;
  $('#addFromCheck').onclick=()=>openForm(null,true);
  $('#clearCheck').onclick=()=>{$('#q').value='';setPending(null);renderCheck()};
@@ -244,29 +339,29 @@ async function setPending(file){
  pending={file,hash:null};showFile();$('#res').innerHTML='<div class="verdict dup">Reading file…</div>';
  const h=await sha(file);if(pending?.file!==file)return;pending.hash=h;renderCheck();
 }
-function showFile(){
- const f=pending?.file;
- $('#fFile').textContent=f?`${f.name} (${size(f.size)})${f.size<=MAXF?' will upload to Google Drive':' is over 16 MB: only its fingerprint will be saved'}`:(editing&&editing.fileName?`Current: ${editing.fileName}`:'No file attached.');
- $('#unpick').classList.toggle('hidden',!f);
-}
+function showFile(){const f=pending?.file;
+ $('#fFile').textContent=f?`${f.name} (${size(f.size)})${f.size<=MAXF?' · uploads to Google Drive':' · over 16 MB, fingerprint only'}`:(editing&&editing.fileName?`Current: ${editing.fileName}`:'No file attached.');
+ $('#unpick').classList.toggle('hidden',!f)}
 
-/* ---------- form ---------- */
+/* ---------- form sheet ---------- */
+let lastFocus=null;
 function openForm(it,fromCheck){
- editing=it||null;forceSave=false;$('#formWarn').classList.add('hidden');
- $('#formTitle').textContent=it?'Edit material':'Add material';
- $('#save').textContent=it?'Save changes':'Save to library';
+ editing=it||null;forceSave=false;$('#formWarn').classList.add('hidden');lastFocus=document.activeElement;
+ $('#formTitle').textContent=it?'Edit material':'Add material';$('#save').textContent=it?'Save changes':'Save to library';
  const q=$('#q').value.trim();
  $('#fTitle').value=it?it.title:(fromCheck&&q&&!isUrl(q)?q:(pending?pending.file.name.replace(/\.[^.]+$/,''):''));
  $('#fUrl').value=it?it.url||'':(fromCheck&&isUrl(q)?q:'');
- $('#fTopic').value=it?.topic||'';$('#fTags').value=(it?.tags||[]).join(', ');$('#fNotes').value=it?.notes||'';
+ $('#fTopic').value=it?.topic||(topicSel&&topicSel!=='Unsorted'?topicSel:'');$('#fTags').value=(it?.tags||[]).join(', ');$('#fNotes').value=it?.notes||'';
  $('#fType').value=it?.type||(pending?KIND[ext(pending.file.name)]||'Other':(isUrl(q)?'Article':'Notes'));
  $('#fWhere').value=it?.where||(pending?'Google Drive':(/drive\.google|docs\.google/.test(q)?'Google Drive':/claude\.ai/.test(q)?'Claude':isUrl(q)?'Web':'Mac'));
  if(it)pending=null;showFile();
- $('#formSec').classList.remove('hidden');$('#formSec').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
- setTimeout(()=>$('#fTitle').focus({preventScroll:true}),300);
- if(!it&&sample&&($('#fTitle').value.trim()||pending))fillTopic();
+ $('#sheet').classList.remove('hidden');setTimeout(()=>$('#fTitle').focus(),50);
+ if(!it&&sample&&!$('#fTopic').value&&($('#fTitle').value.trim()||pending))fillTopic();
 }
-function closeForm(){$('#formSec').classList.add('hidden');editing=null;forceSave=false}
+function closeForm(){$('#sheet').classList.add('hidden');editing=null;forceSave=false;lastFocus?.focus?.()}
+$('#cancel').onclick=closeForm;
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeForm()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').classList.contains('hidden'))closeForm()});
 
 $('#form').addEventListener('submit',async e=>{
  e.preventDefault();if(!col){toast('Your library isn’t connected. Open this page signed in to Claude.');return}
@@ -274,7 +369,7 @@ $('#form').addEventListener('submit',async e=>{
  const url=$('#fUrl').value.trim();
  if(url&&!/^https?:\/\//i.test(url)){toast('Links need to start with https://');return}
  if(!forceSave){const m=findMatches({text:title,hash:pending?.hash,fileName:pending?.file.name,url},editing?.id).filter(x=>x.r<=3);
-  if(m.length){const w=$('#formWarn');w.textContent=`Looks like a duplicate of “${m[0].it.title}” (${m[0].why.toLowerCase()}). Press save again to keep both.`;w.classList.remove('hidden');forceSave=true;return}}
+  if(m.length){const w=$('#formWarn');w.textContent=`Looks like a duplicate of “${m[0].it.title}” (${m[0].why}). Press save again to keep both.`;w.classList.remove('hidden');forceSave=true;return}}
  const btn=$('#save'),label=editing?'Save changes':'Save to library';btn.disabled=true;
  try{
   let topic=cleanTopic($('#fTopic').value);
@@ -299,41 +394,121 @@ $('#form').addEventListener('submit',async e=>{
   await (editing?col.doc(editing.id):col.doc()).set(d);
   toast(editing?'Saved changes':(d.driveId?`Uploaded to Drive › ${ROOT} › ${d.topic||'Unsorted'}`:'Added to your library'));
   closeForm();setPending(null);$('#q').value='';renderCheck();
- }catch(err){toast(err?.code==='quota_exceeded'?'Your library is full. Delete some items first.':err?.code||err?.message?driveMsg(err):'Couldn’t save. Check your connection and try again.')}
+ }catch(err){toast(err?.code==='quota_exceeded'?'Your library is full. Remove some items first.':(err?.code||err?.message)?driveMsg(err):'Couldn’t save. Check your connection and try again.')}
  finally{btn.disabled=false;btn.textContent=label}
 });
 
-/* ---------- list ---------- */
+/* ---------- topic city ---------- */
+const svg=$('#map'),fig=$('#fig'),pill=$('#pill');
+let cur={},target={},layout=[],anim=0;
+function inRange(i){return range==='all'||(i.created||0)>=Date.now()-(+range)*DAY}
+function topicTotals(){const all={},rng={};for(const i of items){const t=topicOf(i);all[t]=(all[t]||0)+1;if(inRange(i))rng[t]=(rng[t]||0)+1}return{all,rng}}
+function computeLayout(){
+ const {all,rng}=topicTotals();const topics=Object.keys(all).sort((a,b)=>all[b]-all[a]||a.localeCompare(b));
+ const G=Math.max(5,Math.ceil(Math.sqrt(topics.length))+2),c0=(G-1)/2;
+ const cells=[];for(let r=0;r<G;r++)for(let c=0;c<G;c++)cells.push({r,c,d:Math.hypot(r-c0,c-c0)+((r*7+c*3)%5)*.01});
+ const byDist=[...cells].sort((a,b)=>a.d-b.d);topics.forEach((t,k)=>{byDist[k].t=t});
+ layout=cells;layout.G=G;const max=Math.max(1,...Object.values(rng),0);
+ target={};for(const t of topics)target[t]=(rng[t]||0)/max;
+ return{topics,rng}}
+function frame(){
+ const W=fig.clientWidth,H=fig.clientHeight;if(!W||!H)return;const G=layout.G||5;
+ const s=Math.min(W*.94/(2*G),H*.6/G),a=s*.86,b=a/2,maxH=H*.38;
+ const ox=W/2,oy=Math.max(maxH+18,(H-(G*s)+maxH)/2);
+ const P=(x,y)=>`${x.toFixed(1)},${y.toFixed(1)}`;
+ let h='';const order=[...layout].sort((p,q)=>(p.r+p.c)-(q.r+q.c)||p.c-q.c);
+ for(const cell of order){const x=ox+(cell.c-cell.r)*s,y=oy+(cell.c+cell.r)*s/2;
+  if(!cell.t){h+=`<polygon points="${P(x,y-b)} ${P(x+a,y)} ${P(x,y+b)} ${P(x-a,y)}" fill="var(--g2)" stroke="var(--g3)" stroke-width="1"/>`;continue}
+  const v=cur[cell.t]||0,ht=4+v*maxH,sel=topicSel===cell.t,dim=topicSel&&!sel;
+  const [t1,t2,t3]=sel?['#8f9dff','#3047ff','#2233c9']:['var(--t1)','var(--t2)','var(--t3)'];
+  cell.x=x;cell.top=y-ht-b;
+  h+=`<g class="t" data-t="${esc(cell.t)}" tabindex="0" role="button" aria-label="${esc(cell.t)}" opacity="${dim?.5:1}">
+   <polygon points="${P(x-a,y-ht)} ${P(x,y-ht+b)} ${P(x,y+b)} ${P(x-a,y)}" fill="${t2}"/>
+   <polygon points="${P(x,y-ht+b)} ${P(x+a,y-ht)} ${P(x+a,y)} ${P(x,y+b)}" fill="${t3}"/>
+   <polygon points="${P(x,y-ht-b)} ${P(x+a,y-ht)} ${P(x,y-ht+b)} ${P(x-a,y-ht)}" fill="${t1}" stroke="rgba(255,255,255,.5)" stroke-width="1"/></g>`}
+ svg.innerHTML=h;
+ if(topicSel)showPill(topicSel);else if(!pill.dataset.hover)pill.classList.add('hidden');
+}
+function animate(){
+ const from={...cur},t0=performance.now(),dur=RM.matches?0:650;cancelAnimationFrame(anim);
+ const keys=new Set([...Object.keys(from),...Object.keys(target)]);
+ const step=now=>{const k=dur?Math.min(1,(now-t0)/dur):1,e=1-Math.pow(1-k,3);
+  for(const t of keys)cur[t]=(from[t]||0)+((target[t]||0)-(from[t]||0))*e;frame();if(k<1)anim=requestAnimationFrame(step)};
+ anim=requestAnimationFrame(step)}
+function showPill(t){const cell=layout.find(c=>c.t===t);if(!cell||cell.x==null){pill.classList.add('hidden');return}
+ const {rng}=topicTotals();pill.textContent=`${t} · ${rng[t]||0}`;pill.style.left=cell.x+'px';pill.style.top=Math.max(14,cell.top-6)+'px';pill.classList.remove('hidden')}
+svg.addEventListener('pointerover',e=>{const g=e.target.closest('g.t');if(g){pill.dataset.hover=1;showPill(g.dataset.t)}});
+svg.addEventListener('pointerout',e=>{if(e.target.closest('g.t')){delete pill.dataset.hover;if(topicSel)showPill(topicSel);else pill.classList.add('hidden')}});
+svg.addEventListener('click',e=>{const g=e.target.closest('g.t');if(g)selectTopic(g.dataset.t)});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('g.t');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();selectTopic(g.dataset.t)}});
+const ro=new ResizeObserver(()=>frame());ro.observe(fig);
+function selectTopic(t){topicSel=topicSel===t?'':t;renderAll(false)}
+$('#clearTopic').onclick=()=>{topicSel='';renderAll(false)};
+$('#range').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;range=b.dataset.r;
+ for(const x of $('#range').children)x.setAttribute('aria-pressed',x===b?'true':'false');renderAll(true)});
+
+/* ---------- overview cards ---------- */
+function renderCards(){
+ const now=new Date(),days=[];for(let k=6;k>=0;k--){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-k);days.push({d,n:0})}
+ for(const i of items){const c=new Date(i.created||0);for(const x of days)if(c.getFullYear()===x.d.getFullYear()&&c.getMonth()===x.d.getMonth()&&c.getDate()===x.d.getDate())x.n++}
+ const wk=days.reduce((s,x)=>s+x.n,0),mx=Math.max(1,...days.map(x=>x.n));
+ $('#wkNum').textContent=wk;
+ $('#week').innerHTML=days.map(x=>`<div><span class="${x.n?'':'z'}" style="height:${x.n?Math.max(14,x.n/mx*100):8}%" title="${x.n}"></span><em>${x.d.toLocaleDateString(undefined,{weekday:'narrow'})}</em></div>`).join('');
+ const sc=items.filter(inRange),byT={};for(const i of sc)byT[i.type||'Other']=(byT[i.type||'Other']||0)+1;
+ $('#tyNum').textContent=Object.keys(byT).length;
+ $('#dots').innerHTML=sc.slice(0,120).map(i=>`<i style="background:${TCOL[i.type]||TCOL.Other}"></i>`).join('')||'<span class="sm">Nothing yet</span>';
+ $('#tyLeg').innerHTML=Object.entries(byT).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([t,n])=>`<span><i style="background:${TCOL[t]||TCOL.Other}"></i>${esc(t)} ${n}</span>`).join('');
+ const files=sc.filter(i=>i.fileName||i.driveId),drv=sc.filter(i=>i.driveId).length,lnk=sc.filter(i=>!i.driveId&&i.url).length,oth=sc.length-drv-lnk;
+ $('#drNum').textContent=files.length?Math.round(drv/files.length*100)+'%':'—';
+ const tot=Math.max(1,sc.length);
+ $('#meter').innerHTML=[[drv,'var(--acc)'],[lnk,'var(--vio)'],[oth,'#c9cbe0']].map(([n,c])=>n?`<span style="width:${n/tot*100}%;background:${c}"></span>`:'').join('');
+ $('#whLeg').innerHTML=`<span><i style="background:var(--acc)"></i>Drive ${drv}</span><span><i style="background:var(--vio)"></i>Links ${lnk}</span><span><i style="background:#c9cbe0"></i>Notes only ${oth}</span>`;
+}
+
+/* ---------- catalog ---------- */
 function renderList(){
- const topics=[...new Set(items.map(i=>i.topic).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
- const tSel=$('#topicF'),cur=tSel.value;
- tSel.innerHTML='<option value="">All topics</option>'+topics.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');tSel.value=topics.includes(cur)?cur:'';
- $('#topics').innerHTML=topics.map(t=>`<option value="${esc(t)}">`).join('');
- const ty=$('#typeF'),ct=ty.value;ty.innerHTML='<option value="">All types</option>'+TYPES.map(t=>`<option>${t}</option>`).join('');ty.value=ct;
- const s=$('#search').value.trim().toLowerCase();
- const list=items.filter(i=>(!tSel.value||i.topic===tSel.value)&&(!ty.value||i.type===ty.value)&&
+ const ty=$('#typeF').value,s=$('#search').value.trim().toLowerCase();
+ const list=items.filter(i=>inRange(i)&&(!topicSel||topicOf(i)===topicSel)&&(!ty||i.type===ty)&&
   (!s||[i.title,i.topic,i.notes,i.fileName,i.url,(i.tags||[]).join(' ')].join(' ').toLowerCase().includes(s)));
- if(loaded)$('#stats').textContent=`${items.length} item${items.length===1?'':'s'} across ${topics.length} topic${topics.length===1?'':'s'}`;
+ const bits=[topicSel&&`topic: ${topicSel}`,range!=='all'&&`last ${range} days`,ty&&`type: ${ty}`].filter(Boolean);
+ $('#filterNote').textContent=bits.length?`Showing ${list.length} · ${bits.join(' · ')}`:'';
  if(!loaded){$('#list').innerHTML='<div class="empty">Loading…</div>';return}
- if(!items.length){$('#list').innerHTML='<div class="empty">Your library is empty. Drop your first file in the box at the top, or press Add material.</div>';return}
- if(!list.length){$('#list').innerHTML='<div class="empty">Nothing matches that search.</div>';return}
- $('#list').innerHTML=list.map(i=>{const l=link(i);return`<article class="item" data-id="${esc(i.id)}">
+ if(!items.length){$('#list').innerHTML='<div class="empty">Your library is empty. Drop your first file into the glass box at the top.</div>';return}
+ if(!list.length){$('#list').innerHTML='<div class="empty">Nothing matches these filters.</div>';return}
+ $('#list').innerHTML=list.map(i=>{const l=link(i);return`<article class="it" data-id="${esc(i.id)}">
   <div><h3>${l?`<a href="${esc(l)}" target="_blank" rel="noopener">${esc(i.title)}</a>`:esc(i.title)}</h3>
-  <div class="meta">${esc([i.type,i.topic,i.where,i.fileName&&!i.driveId&&!i.assetId?i.fileName:'',i.fileSize?size(i.fileSize):'',day(i.created)].filter(Boolean).join(' · '))}</div>
-  ${(i.tags||[]).length?`<div class="tags">${i.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`:''}</div>
-  <div class="acts"><button data-a="edit">Edit</button><button data-a="del" class="danger">Remove</button></div>
-  ${i.notes?`<p class="notes">${esc(i.notes)}</p>`:''}</article>`}).join('');
+   ${(i.tags||[]).length?`<div class="tags">${i.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`:''}
+   ${i.notes?`<p class="notes">${esc(i.notes)}</p>`:''}</div>
+  <div class="m">${esc(topicOf(i))}</div><div class="m">${esc(i.type||'')}${i.fileSize?' · '+size(i.fileSize):''}</div><div class="m">${day(i.created)}</div>
+  <div class="acts"><button data-a="edit">Edit</button><button data-a="del" class="del">Remove</button></div></article>`}).join('');
 }
 $('#list').addEventListener('click',async e=>{
- const b=e.target.closest('button');if(!b)return;const id=b.closest('.item').dataset.id,it=items.find(x=>x.id===id);if(!it)return;
+ const b=e.target.closest('button');if(!b)return;const id=b.closest('.it').dataset.id,it=items.find(x=>x.id===id);if(!it)return;
  if(b.dataset.a==='edit')openForm(it);
- if(b.dataset.a==='del'){b.textContent=it.driveId?'Remove? (Drive copy stays)':'Sure?';b.dataset.a='del2';setTimeout(()=>{if(b.isConnected&&b.dataset.a==='del2'){b.textContent='Remove';b.dataset.a='del'}},5000);return}
+ if(b.dataset.a==='del'){b.textContent=it.driveId?'Remove? Drive copy stays':'Sure?';b.dataset.a='del2';setTimeout(()=>{if(b.isConnected&&b.dataset.a==='del2'){b.textContent='Remove';b.dataset.a='del'}},5000);return}
  if(b.dataset.a==='del2'){b.disabled=true;try{await col.doc(id).delete();toast(it.driveId?'Removed from the library. The file is still in Google Drive.':'Removed')}catch(err){b.disabled=false;toast('Couldn’t remove. Try again.')}}
 });
 
+function renderAll(anim){
+ const {topics,rng}=computeLayout();
+ if(topicSel&&!topics.includes(topicSel))topicSel='';
+ const n=items.filter(inRange).length;
+ $('#bigNum').textContent=loaded?n:'…';$('#navCount').textContent=loaded?`${items.length} saved`:'…';
+ $('#cap').textContent=!loaded?$('#cap').textContent:(items.length?`item${n===1?'':'s'} across ${Object.keys(rng).length} topic${Object.keys(rng).length===1?'':'s'}${range==='all'?'':`, added in the last ${range} days`}.`:'Nothing saved yet. Your topics rise here as you add materials.');
+ $('#topicChips').innerHTML=topics.slice(0,14).map(t=>`<button class="chip" data-t="${esc(t)}" aria-pressed="${topicSel===t}">${esc(t)}<b>${rng[t]||0}</b></button>`).join('');
+ $('#clearTopic').classList.toggle('hidden',!topicSel);
+ $('#topics').innerHTML=topics.filter(t=>t!=='Unsorted').map(t=>`<option value="${esc(t)}">`).join('');
+ if(anim)animate();else{for(const t in target)if(cur[t]==null)cur[t]=0;animate()}
+ renderCards();renderList()}
+$('#topicChips').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)selectTopic(b.dataset.t)});
+
+/* ---------- wiring ---------- */
 $('#q').addEventListener('input',renderCheck);
-$('#search').addEventListener('input',renderList);$('#topicF').addEventListener('change',renderList);$('#typeF').addEventListener('change',renderList);
-$('#addBtn').onclick=()=>openForm(null,false);$('#cancel').onclick=closeForm;
+$('#search').addEventListener('input',renderList);$('#typeF').addEventListener('change',renderList);
+for(const id of ['#addBtn','#navAdd','#dAdd'])$(id).onclick=()=>openForm(null,false);
+$('#dCheck').onclick=()=>{$('#top').scrollIntoView({behavior:RM.matches?'auto':'smooth'});setTimeout(()=>$('#q').focus({preventScroll:true}),350)};
+$('#dMap').onclick=()=>$('#overview').scrollIntoView({behavior:RM.matches?'auto':'smooth'});
+$('#dLib').onclick=()=>$('#library').scrollIntoView({behavior:RM.matches?'auto':'smooth'});
 const fi=$('#fileIn'),drop=$('#drop');
 drop.onclick=()=>fi.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fi.click()}};
 $('#pick').onclick=()=>fi.click();$('#unpick').onclick=()=>{setPending(null);renderCheck()};
@@ -341,24 +516,24 @@ fi.onchange=()=>{if(fi.files[0])setPending(fi.files[0]);fi.value=''};
 ['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('on')}));
 ['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('on')}));
 drop.addEventListener('drop',e=>{const f=e.dataTransfer?.files?.[0];if(f)setPending(f)});
-renderList();
+renderAll(false);
 
 (async()=>{
- if(!window.claude?.use){$('#stats').textContent='Open this page on claude.ai to use your library.';return}
+ if(!window.claude?.use){$('#cap').textContent='Open this page on claude.ai to use your library.';return}
  const [d,u,m,s]=await Promise.all([claude.use('db'),claude.use('user'),claude.use('mcp'),claude.use('sample')]);
  mcp=m;sample=s;
  if(mcp)mcp.listTools().then(r=>{fileArgs=!!r?.fileArgs}).catch(()=>{});
  const id=u?await u.id():null;
- if(!d||!id){$('#stats').textContent='Sign in to Claude to open your library.';return}
+ if(!d||!id){$('#cap').textContent='Sign in to Claude to open your library.';return}
  db=d;col=db.collection('data/users/'+id);
- const timer=setTimeout(()=>{if(!loaded)$('#stats').textContent='Can’t reach your library yet. Check your connection.'},10000);
+ const timer=setTimeout(()=>{if(!loaded)$('#cap').textContent='Can’t reach your library yet. Check your connection.'},10000);
  col.onSnapshot(snap=>{
   const all=snap.docs.map(x=>({id:x.id,...x.data()}));
   const st=all.find(x=>x.id==='_settings');if(st)settings={rootId:st.rootId||'',folders:{...(st.folders||{})}};
   items=all.filter(x=>x.id!=='_settings').sort((p,q)=>(q.created||0)-(p.created||0));
   if(!snap.metadata.fromCache){loaded=true;clearTimeout(timer)}else if(items.length)loaded=true;
-  showDrive();renderList();renderCheck();
- },err=>{clearTimeout(timer);$('#stats').textContent='Lost the connection to your library. Reload to try again.'});
+  showDrive();renderAll(true);renderCheck();
+ },err=>{clearTimeout(timer);$('#cap').textContent='Lost the connection to your library. Reload to try again.'});
 })();
 }
 </script>
