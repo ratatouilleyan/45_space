@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>45/space storyboard</title>
+<meta name="claude:search" content="A storyboard of an IB study manager called 45/space, shown as seven low-fidelity screens in a black, white and grey paper collage style: today, plan, deadlines, subjects, core, library and an add-task sheet that splits big work into steps. Each frame has notes on how it works.">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Homemade+Apple&family=Inter:wght@200;300;400;500&family=Courier+Prime&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, editorial, a scrapbook planner.
+   IDEA: a storyboard pinned to a wall: each screen is a taped print with a typed caption.
+   PICTURE: seven mini screens of 45/space drawn in the app's own style.
+   COLOUR and TYPE: black, white, greys on off-white; Special Elite, Homemade Apple, Inter tracked caps, Courier Prime.
+   LAYOUT: title band, then frames two per row with notes beside them, one per row on phones. */
+:root{color-scheme:light;--paper:#faf9f6;--card:#fff;--ink:#141414;--mut:#8b8a86;--line:#e6e4df;--soft:#efeee9;--mono:"Courier Prime",monospace;--tw:"Special Elite",monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 Inter,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.wrap{max-width:1200px;margin:0 auto}
+.cap{font:400 11px Inter;letter-spacing:.2em;text-transform:uppercase}
+h1{font:400 clamp(40px,6vw,64px)/1 var(--tw);margin:10px 0 6px}
+.script{font:28px/1.3 "Homemade Apple",cursive;transform:rotate(-3deg);display:inline-block;margin-top:6px}
+.intro{max-width:70ch;font:14px/1.7 var(--mono);color:#55544f}
+.nav{display:flex;gap:22px;flex-wrap:wrap;margin-top:24px;font:300 12px Inter;letter-spacing:.24em;text-transform:uppercase}
+.nav a{color:inherit;text-decoration:none;border-bottom:1px solid transparent}.nav a:hover{border-color:var(--ink)}
+.frames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px 44px}
+.f{scroll-margin-top:20px}
+.fh{display:flex;align-items:baseline;gap:12px;margin-bottom:12px}.fh b{font:400 26px var(--tw)}.fh span{font:12px var(--mono);color:var(--mut)}
+.scr{position:relative;background:var(--paper);border:1px solid var(--line);aspect-ratio:16/11;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.08);padding:16px 18px;display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px}
+.tape{position:absolute;top:-8px;left:calc(50% - 34px);width:68px;height:18px;background:rgba(214,211,202,.8);transform:rotate(-4deg);z-index:3}
+.sn{display:flex;flex-direction:column;gap:11px;font:300 8.5px Inter;letter-spacing:.2em;text-transform:uppercase;padding-top:6px}
+.sn i{font-style:normal}.sn .on{font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.sn .brand{font:400 13px var(--tw);letter-spacing:0;text-transform:none;margin-bottom:6px}
+.body{position:relative}
+.paper{background:#fff;border:1px solid #ecebe6;box-shadow:0 10px 22px rgba(0,0,0,.07);padding:10px 12px}
+.tw{font-family:var(--tw)}.m{font-family:var(--mono)}
+.t{font:10px/1.5 var(--mono);display:flex;gap:6px;align-items:center;border-top:1px solid #efeee9;padding:4px 0}
+.t:first-of-type{border-top:0}
+.box{width:9px;height:9px;border:1px solid var(--ink);flex:none}.box.x{background:var(--ink)}
+.tag{font:8px var(--mono);background:var(--soft);padding:1px 5px;margin-left:auto;white-space:nowrap}
+.mini{font:8.5px var(--mono);color:var(--mut)}
+.lbl{font:400 7.5px Inter;letter-spacing:.2em;text-transform:uppercase;margin-bottom:5px}
+.notes{margin-top:14px;font:13px/1.65 var(--mono);color:#3d3c38}
+.notes li{margin-bottom:4px}
+.dock{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:var(--ink);border-radius:8px;display:flex;gap:6px;padding:4px 7px}
+.dock i{width:14px;height:14px;border-radius:4px;background:#3a3a3a;display:block}.dock i.a{background:#fff}
+.ht{background:#e8e7e2;position:relative;overflow:hidden}
+.ht::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#161616 .8px,transparent 1.1px) 0 0/4px 4px;-webkit-mask:radial-gradient(circle at 50% 40%,#000 0 28%,transparent 48%);mask:radial-gradient(circle at 50% 40%,#000 0 28%,transparent 48%)}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;height:100%}
+.wk>div{border-top:1px solid var(--ink);padding-top:4px;font:8px var(--mono);min-height:0}
+.wk b{font:400 9px Inter;letter-spacing:.1em;display:block;margin-bottom:4px}
+.chipT{background:#fff;border:1px solid #e3e2dc;padding:3px 4px;margin-bottom:3px;font:7.5px/1.3 var(--mono)}
+.chipT.due{background:var(--ink);color:#fff;border-color:var(--ink)}
+.row{display:flex;gap:10px;align-items:center}
+.sub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sub .paper{padding:8px 9px;font:8.5px/1.45 var(--mono)}.sub .paper b{font:400 12px var(--tw);display:block}
+.bar{height:4px;background:var(--soft);margin-top:4px}.bar span{display:block;height:100%;background:var(--ink)}
+.q{border-left:2px solid var(--ink);padding-left:12px;margin:0}
+.open{background:#fff;border:1px solid var(--line);padding:22px 24px;margin-top:10px}
+.open h3{font:400 24px var(--tw);margin:0 0 10px}.open ol{margin:0;padding-left:20px;font:14px/1.7 var(--mono)}
+@media(max-width:900px){.frames{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.scr{grid-template-columns:minmax(0,1fr);aspect-ratio:auto;min-height:380px}.sn{flex-direction:row;flex-wrap:wrap;gap:8px}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="cap">Storyboard · draft 1</div>
+  <h1>45/space</h1>
+  <div class="script">a space for everything IB</div>
+  <p class="intro">Seven screens with sample content, so you can judge the sections before anything is built. Every task has two dates: <b>due</b> (when it must be handed in) and <b>do</b> (when you plan to work on it). No grades, no exam countdown.</p>
+  <nav class="nav"><a href="#today">Today</a><a href="#plan">Plan</a><a href="#deadlines">Deadlines</a><a href="#subjects">Subjects</a><a href="#core">Core</a><a href="#library">Library</a><a href="#add">Add + split</a><a href="#questions">Questions</a></nav>
+ </div>
+</header>
+
+<main class="band" style="padding-top:0">
+ <div class="wrap frames">
+
+  <section class="f" id="today">
+   <div class="fh"><b>1 · Today</b><span>the calm first page</span></div>
+   <div class="scr"><span class="tape"></span>
+    <div class="sn"><span class="brand">45/space</span><i class="on">Today</i><i>Plan</i><i>Deadlines</i><i>Subjects</i><i>Core</i><i>Library</i></div>
+    <div class="body">
+     <div class="ht" style="position:absolute;left:0;top:4%;width:22%;height:42%;transform:rotate(-4deg)"></div>
+     <div class="paper" style="position:absolute;left:26%;top:2%;width:48%;z-index:2">
+      <div class="tw" style="font-size:16px;text-align:center;margin-bottom:6px">* today *</div>
+      <div class="t"><span class="box x"></span><s>Math HL: ex 3B Q1–12</s><span class="tag">math</span></div>
+      <div class="t"><span class="box"></span>Physics IA: draft method section<span class="tag">step 2/5</span></div>
+      <div class="t"><span class="box"></span>Econ: read ch. 7 + notes<span class="tag">econ</span></div>
+      <div class="t"><span class="box"></span>CAS: reflection on Sat volunteering<span class="tag">cas</span></div>
+      <div class="mini" style="margin-top:6px">+ add for today</div>
+     </div>
+     <div class="paper" style="position:absolute;right:0;top:4%;width:22%;transform:rotate(4deg);text-align:center;padding:8px 8px 16px"><div style="background:#ecebe6;padding:10px 0;font:200 22px Inter">Tue</div><div class="tw" style="font-size:10px;margin-top:4px">8 December</div></div>
+     <div style="position:absolute;right:2%;top:56%;width:30%;background:var(--ink);padding:5px;transform:rotate(-2deg)"><div style="background:#fff;padding:7px;font:8.5px/1.5 var(--mono);text-align:center">next deadline<br><b class="tw" style="font-size:11px">English IO outline</b><br>Fri 11 Dec · 3 days</div></div>
+     <div class="paper" style="position:absolute;left:0;top:56%;width:34%;transform:rotate(-1.5deg)"><div class="lbl">On your calendar</div><div class="mini">08:30 school · 16:00 piano · 19:00 —</div></div>
+     <div class="wk" style="position:absolute;left:38%;right:36%;top:60%;height:28%"><div><b>T</b>4</div><div><b>W</b>3</div><div><b>T</b>5</div><div><b>F</b>2</div><div><b>S</b>1</div><div><b>S</b>0</div><div><b>M</b>3</div></div>
+     <div class="dock"><i></i><i></i><i class="a"></i><i></i><i></i></div>
+    </div>
+   </div>
+   <ul class="notes">
+    <li>The central typed slip is <b>today's to-do</b>: only things whose <b>do date</b> is today, plus anything overdue. Tick to finish.</li>
+    <li>Framed note: the <b>one next deadline</b>. Polaroid: just today's date.</li>
+    <li>Small card: today's Google Calendar events (school, piano…), read-only.</li>
+    <li>Week strip: how many tasks you've planned each day, so you can see a heavy day coming.</li>
+    <li>The "have I saved this?" check moves to Library, so Today stays calm.</li>
+   </ul>
+  </section>
+
+  <section class="f" id="plan">
+   <div class="fh"><b>2 · Plan</b><span>when you'll do things</span></div>
+   <div class="scr"><span class="tape"></span>
+    <div class="sn"><span class="brand">45/space</span><i>Today</i><i class="on">Plan</i><i>Deadlines</i><i>Subjects</i><i>Core</i><i>Library</i></div>
+    <div class="body">
+     <div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="tw" style="font-size:16px">week of 7 Dec</span><span class="mini">‹ prev · next ›</span></div>
+     <div class="wk" style="height:58%">
+      <div><b>MON</b><div class="chipT">Math ex 3A</div><div class="chipT">CS: loops HW</div></div>
+      <div><b>TUE</b><div class="chipT">Math ex 3B</div><div class="chipT">Phys IA: method</div><div class="chipT">Econ ch.7</div></div>
+      <div><b>WED</b><div class="chipT">IO outline: quotes</div><div class="chipT">Chinese 作文</div></div>
+      <div><b>THU</b><div class="chipT">IO outline: draft</div></div>
+      <div><b>FRI</b><div class="chipT due">DUE English IO outline</div></div>
+      <div><b>SAT</b><div class="chipT">CAS volunteering</div></div>
+      <div><b>SUN</b></div>
+     </div>
+     <div class="paper" style="margin-top:8px"><div class="lbl">Not planned yet · drag onto a day</div><div class="mini">Phys IA: data table (due 18 Dec) · TOK: exhibition object ideas (due 15 Jan) · CS: practice paper</div></div>
+     <div class="dock"><i></i><i></i><i class="a"></i><i></i><i></i></div>
+    </div>
+   </div>
+   <ul class="notes">
+    <li>Name for "planned to-do time": I'd call the section <b>Plan</b> and the field <b>do date</b> (vs. due date).</li>
+    <li>A week board: drag tasks onto the day you'll do them. Black cards are deadlines, so you see where they land.</li>
+    <li>"Not planned yet" tray holds tasks with no do date, so nothing gets forgotten.</li>
+    <li>Optional: put planned tasks into your Google Calendar as well.</li>
+   </ul>
+  </section>
+
+  <section class="f" id="deadlines">
+   <div class="fh"><b>3 · Deadlines</b><span>everything that's due</span></div>
+   <div class="scr"><span class="tape"></span>
+    <div class="sn"><span class="brand">45/space</span><i>Today</i><i>Plan</i><i class="on">Deadlines</i><i>Subjects</i><i>Core</i><i>Library</i></div>
+    <div class="body">
+     <div class="row" style="gap:6px;margin-bottom:8px;font:8px var(--mono)"><span style="background:var(--ink);color:#fff;padding:2px 6px">all</span><span>math</span><span>cs</span><span>physics</span><span>english</span><span>chinese</span><span>econ</span><span>core</span></div>
+     <div class="lbl">This week</div>
+     <div class="t" style="font-size:10px"><span class="box"></span>English IO outline<span class="mini" style="margin-left:auto">planned ●●○</span><span class="tag">Fri 11</span></div>
+     <div class="lbl" style="margin-top:8px">This month</div>
+     <div class="t"><span class="box"></span>Physics IA data table<span class="mini" style="margin-left:auto">planned ●○○○○</span><span class="tag">Fri 18</span></div>
+     <div class="t"><span class="box"></span>Math HL test: sequences<span class="mini" style="margin-left:auto">not planned</span><span class="tag">Tue 15</span></div>
+     <div class="lbl" style="margin-top:8px">Later</div>
+     <div class="t"><span class="box"></span>TOK exhibition: object choice<span class="tag">15 Jan</span></div>
+     <div class="t"><span class="box"></span>EE: research question to supervisor<span class="tag">29 Jan</span></div>
+     <div class="dock"><i></i><i></i><i class="a"></i><i></i><i></i></div>
+    </div>
+   </div>
+   <ul class="notes">
+    <li>Grouped by this week / this month / later, filterable by subject.</li>
+    <li>Each deadline shows whether its work is <b>planned</b> (dots = steps with a do date), so "not planned" stands out without alarm colours.</li>
+    <li>Every deadline goes to your Google Calendar automatically.</li>
+   </ul>
+  </section>
+
+  <section class="f" id="subjects">
+   <div class="fh"><b>4 · Subjects</b><span>six cards, no grades</span></div>
+   <div class="scr"><span class="tape"></span>
+    <div class="sn"><span class="brand">45/space</span><i>Today</i><i>Plan</i><i>Deadlines</i><i class="on">Subjects</i><i>Core</i><i>Library</i></div>
+    <div class="body">
+     <div class="sub">
+      <div class="paper"><b>Math AA · HL</b>next: test Tue 15<br>IA: not started<div class="bar"><span style="width:0"></span></div>12 materials</div>
+      <div class="paper"><b>Comp Sci · HL</b>next: loops HW Mon<br>IA: planning<div class="bar"><span style="width:15%"></span></div>8 materials</div>
+      <div class="paper"><b>Physics · HL</b>next: IA data Fri 18<br>IA: 2 of 5 steps<div class="bar"><span style="width:40%"></span></div>15 materials</div>
+      <div class="paper"><b>English · SL</b>next: IO outline Fri 11<br>IO: 2 of 3 steps<div class="bar"><span style="width:66%"></span></div>9 materials</div>
+      <div class="paper"><b>Chinese · SL</b>next: 作文 Wed<br>IO: later<div class="bar"><span style="width:0"></span></div>6 materials</div>
+      <div class="paper"><b>Economics · SL</b>next: ch.7 notes<br>IA: 0 of 3 commentaries<div class="bar"><span style="width:0"></span></div>10 materials</div>
+     </div>
+     <div class="dock"><i></i><i></i><i class="a"></i><i></i><i></i></div>
+    </div>
+   </div>
+   <ul class="notes">
+    <li>HL: Math, Computer Science, Physics. SL: English, Chinese, Economics.</li>
+    <li>Each card: next deadline, internal-assessment progress, and its materials from the Library. Tap to open the subject's page (deadlines + materials only).</li>
+    <li>The grey 3D towers stay here, one tower per subject, height = open tasks.</li>
+   </ul>
+  </section>
+
+  <section class="f" id="core">
+   <div class="fh"><b>5 · Core</b><span>EE · TOK · CAS</span></div>
+   <div class="scr"><span class="tape"></span>
+    <div class="sn"><span class="brand">45/space</span><i>Today</i><i>Plan</i><i>Deadlines</i><i>Subjects</i><i class="on">Core</i><i>Library</i></div>
+    <div class="body">
+     <div class="sub">
+      <div class="paper"><b>Extended Essay</b><div class="t"><span class="box x"></span>choose subject</div><div class="t"><span class="box"></span>research question</div><div class="t"><span class="box"></span>reflection 1</div><div class="t"><span class="box"></span>first draft</div><div class="mini">supervisor meetings: 0</div></div>
+      <div class="paper"><b>TOK</b><div class="t"><span class="box"></span>exhibition prompt</div><div class="t"><span class="box"></span>3 objects</div><div class="t"><span class="box"></span>exhibition final</div><div class="t"><span class="box"></span>essay (DP2)</div></div>
+      <div class="paper"><b>CAS</b><div class="mini">experiences, reflections and the project live in ManageBac</div><div style="margin-top:8px;background:var(--ink);color:#fff;font:8px var(--mono);padding:5px;text-align:center">+ add experience in ManageBac ↗</div><div style="margin-top:5px;border:1px solid var(--ink);font:8px var(--mono);padding:5px;text-align:center">open my CAS ↗</div></div>
+     </div>
+     <div class="dock"><i></i><i></i><i class="a"></i><i></i><i></i></div>
+    </div>
+   </div>
+   <ul class="notes">
+    <li>EE and TOK: milestone checklists. Each milestone can get a due and do date, so it flows into Plan.</li>
+    <li>CAS: a button that opens ManageBac's add-experience page directly, plus "open my CAS". I can't read ManageBac, so your records stay there.</li>
+   </ul>
+  </section>
+
+  <section class="f" id="library">
+   <div class="fh"><b>6 · Library</b><span>what you already have</span></div>
+   <div class="scr"><span class="tape"></span>
+    <div class="sn"><span class="brand">45/space</span><i>Today</i><i>Plan</i><i>Deadlines</i><i>Subjects</i><i>Core</i><i class="on">Library</i></div>
+    <div class="body">
+     <div class="paper" style="width:70%;margin:0 auto"><div class="tw" style="font-size:14px;text-align:center">* have I saved this? *</div><div style="border-bottom:1px solid var(--ink);font:9px var(--mono);color:var(--mut);padding:5px 0">type a title or paste a link</div><div style="border:1px dashed #bdbcb5;font:8px var(--mono);color:var(--mut);text-align:center;padding:5px;margin-top:5px">drop a file</div></div>
+     <div class="t" style="margin-top:12px">Kinematics notes.pdf<span class="tag">physics</span></div>
+     <div class="t">Paper 1 2023 TZ2<span class="tag">math</span></div>
+     <div class="t">Claude chat: supply & demand<span class="tag">econ</span></div>
+     <div class="dock"><i></i><i></i><i class="a"></i><i></i><i></i></div>
+    </div>
+   </div>
+   <ul class="notes">
+    <li>The current app, moved here: duplicate check, upload to Google Drive by folder.</li>
+    <li>Change: the "topic" becomes one of your 6 subjects or Core, so Drive folders are <b>45/space › Physics</b> etc.</li>
+   </ul>
+  </section>
+
+  <section class="f" id="add">
+   <div class="fh"><b>7 · Add + split</b><span>the sheet from the dock</span></div>
+   <div class="scr" style="grid-template-columns:minmax(0,1fr);place-items:center;background:#efeee9"><span class="tape"></span>
+    <div class="paper" style="width:78%">
+     <div class="tw" style="font-size:16px">new task</div>
+     <div class="m" style="font-size:10px;border-bottom:1px solid var(--ink);padding:4px 0">Physics IA: final report</div>
+     <div class="row m" style="font-size:9px;margin:6px 0;gap:14px"><span>subject: physics</span><span>due: 26 Feb</span><span>effort: large</span></div>
+     <div style="background:var(--ink);color:#fff;font:8.5px var(--mono);padding:5px 8px;display:inline-block">✳ split into steps</div>
+     <div style="margin-top:6px">
+      <div class="t"><span class="box"></span>research question + sources<span class="tag">do 14 Jan</span></div>
+      <div class="t"><span class="box"></span>method + risk check<span class="tag">do 21 Jan</span></div>
+      <div class="t"><span class="box"></span>collect data<span class="tag">do 28 Jan</span></div>
+      <div class="t"><span class="box"></span>analysis + draft<span class="tag">do 9 Feb</span></div>
+      <div class="t"><span class="box"></span>edit + submit<span class="tag">do 23 Feb</span></div>
+     </div>
+     <div class="mini" style="margin-top:5px">edit any step or date · keep steps</div>
+    </div>
+   </div>
+   <ul class="notes">
+    <li>Fields: title, subject, due date, effort (small / medium / large, same as your Notion), notes.</li>
+    <li>"Split into steps": Claude suggests steps spread before the due date, never the day before. You edit, then keep.</li>
+    <li>Small tasks just get one do date (default: two days before due).</li>
+   </ul>
+  </section>
+
+  <section class="f" id="questions">
+   <div class="fh"><b>Before I build</b><span>4 quick things</span></div>
+   <div class="open">
+    <h3>Questions</h3>
+    <ol>
+     <li><b>Google Calendar:</b> I can't create a new calendar from here. Either you make one called "45/space" in Google Calendar (Settings › Add calendar, one minute), or I use your existing <b>Exam/Deadline</b> calendar. Which?</li>
+     <li><b>ManageBac:</b> paste the link of your school's ManageBac CAS page (it looks like <span class="m">yourschool.managebac.com/…</span>) so the buttons go to the right place.</li>
+     <li><b>Notion import:</b> import only unfinished tasks from "IB1 Term 3 To-Do List", or everything? Non-IB tags (Life, personal, STUHI, Investment…) go into a "Life" group, or skip them?</li>
+     <li><b>Sections:</b> does Today / Plan / Deadlines / Subjects / Core / Library feel right, or should Plan and Deadlines be one screen with two tabs?</li>
+    </ol>
+   </div>
+  </section>
+
+ </div>
+</main>
+</body>
+</html>
