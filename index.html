@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning Library</title>
+<meta name="claude:search" content="A personal library for learning materials that works on a laptop and a phone. Drop in a file or paste a title or link and it first checks whether you already saved it, by file fingerprint, link and similar titles, then lets you add it with topic, tags and notes. Saved files and links are listed in a searchable, filterable catalog, like a card catalog or a personal knowledge base.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, quick, a study tool you open between classes.
+   IDEA: a library card catalog with a highlighter: the check slip comes first.
+   PICTURE: the big "have I saved this?" slip at the top is the working thing.
+   COLOUR and TYPE: ink navy band, highlighter yellow accent, white paper; Literata titles, Inter text.
+   LAYOUT: check band on top, add form beneath when needed, catalog list below. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1424);--ink:light-dark(#141b2e,#e8ecf6);--mut:light-dark(#5a6378,#9aa4bb);
+--band:light-dark(#14213d,#0a1020);--bandInk:#f3f5fb;--hi:#ffd23f;--hiInk:#1a1400;
+--card:light-dark(#f4f6fb,#161e33);--line:light-dark(#dde2ee,#26304a);--bad:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1d6b3a,#7fd69b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1000px;margin:0 auto}
+h1,h2{font-family:Literata,Georgia,serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:24px}
+.top{background:var(--band);color:var(--bandInk)}
+.top p.sub{margin:8px 0 22px;color:#c4cbe0;max-width:60ch}
+.top p.sub b{color:var(--hi);font-weight:600}
+.slip{background:#fff;color:#141b2e;border-radius:14px;padding:18px;box-shadow:0 10px 30px #0006}
+.slip label.lb{font-weight:600;display:block;margin-bottom:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,select,textarea{font:inherit;font-size:16px;color:inherit;background:transparent;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;width:100%;min-height:44px}
+.slip input{border-color:#cfd6e6;background:#fff;color:#141b2e}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,.drop:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--hi);border-color:var(--hi);color:var(--hiInk)}
+button.ghost{background:transparent}
+button.danger{color:var(--bad)}
+.drop{margin-top:12px;border:2px dashed #b9c3da;border-radius:12px;padding:18px;text-align:center;color:#4a5570;cursor:pointer}
+.drop.on{border-color:#141b2e;background:#fff7d1}
+.drop b{color:#141b2e}
+#res{margin-top:14px}
+.verdict{border-radius:10px;padding:12px 14px;font-weight:600}
+.verdict.new{background:#e5f5ea;color:#16502c}.verdict.dup{background:#fff1c2;color:#5c4400}
+.hit{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 2px;border-bottom:1px solid #e4e8f1}
+.hit small{display:block;color:#5a6378}
+.why{background:var(--hi);color:var(--hiInk);border-radius:6px;padding:2px 8px;font-size:13px;white-space:nowrap}
+.stats{margin-top:18px;color:#c4cbe0;font-size:14px}
+section.form{border-bottom:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.grid .full{grid-column:1/-1}
+.grid label{font-size:14px;font-weight:600;display:block}
+.grid label span{display:block;margin-bottom:5px}
+.filebox{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border:1.5px dashed var(--line);border-radius:10px}
+.note{font-size:13px;color:var(--mut)}
+.warn{color:var(--bad);font-weight:600;margin-top:10px}
+.bar{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px;margin:16px 0}
+.item{background:var(--card);border-radius:12px;padding:14px 16px;margin-bottom:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}
+.item h3{margin:0;font-size:17px;line-height:1.3}
+.item h3 a{color:inherit;text-decoration-color:var(--hi);text-decoration-thickness:3px;text-underline-offset:3px}
+.meta{font-size:13px;color:var(--mut)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.tag{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:1px 9px;background:var(--bg)}
+.item .acts{display:flex;gap:6px;align-items:flex-start}
+.item .acts button{min-height:36px;padding:0 10px;font-size:14px}
+.notes{grid-column:1/-1;font-size:14px;white-space:pre-wrap;margin:2px 0 0}
+.empty{padding:28px;text-align:center;color:var(--mut);border:1.5px dashed var(--line);border-radius:12px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+#toast.show{opacity:1}
+.hidden{display:none!important}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(max-width:600px){.grid,.bar{grid-template-columns:minmax(0,1fr)}.item{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="top band">
+ <div class="wrap">
+  <h1>Learning Library</h1>
+  <p class="sub">Everything you study, in one place on your Mac and your phone. <b>Check first</b>, then add.</p>
+  <div class="slip">
+   <label class="lb" for="q">Have I saved this already?</label>
+   <input id="q" type="search" autocomplete="off" placeholder="Type a title, topic or paste a link">
+   <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose a file to check"><b>Drop a file here</b> or tap to choose one. It's checked by its exact contents, so a renamed copy is still caught.</div>
+   <input id="fileIn" type="file" class="hidden">
+   <div id="res" aria-live="polite"></div>
+  </div>
+  <div class="stats" id="stats">Connecting to your library…</div>
+ </div>
+</header>
+
+<section class="form band hidden" id="formSec">
+ <div class="wrap">
+  <div class="row" style="justify-content:space-between"><h2 id="formTitle">Add material</h2><button class="ghost" id="cancel">Cancel</button></div>
+  <form id="form" class="grid">
+   <label class="full"><span>Title</span><input id="fTitle" required placeholder="e.g. Linear algebra – lecture 4 notes"></label>
+   <label class="full"><span>Link (optional)</span><input id="fUrl" type="url" placeholder="https://… Google Drive, YouTube, Claude chat, article"></label>
+   <label><span>Topic</span><input id="fTopic" list="topics" placeholder="e.g. Statistics"><datalist id="topics"></datalist></label>
+   <label><span>Type</span><select id="fType"></select></label>
+   <label><span>Original lives on</span><select id="fWhere"></select></label>
+   <label><span>Tags (comma separated)</span><input id="fTags" placeholder="exam, week 3"></label>
+   <label class="full"><span>Notes</span><textarea id="fNotes" rows="3" placeholder="What it covers, why it's useful"></textarea></label>
+   <div class="full">
+    <div class="filebox"><span id="fFile" class="note">No file attached.</span><button type="button" class="ghost" id="pick">Attach file</button><button type="button" class="ghost hidden" id="unpick">Remove</button></div>
+    <p class="note">PDFs, images, videos, text and Markdown up to 32 MB are stored here. Other files (Word, PowerPoint, Keynote) keep only their fingerprint for duplicate checks: put the file in Google Drive and paste its link above.</p>
+   </div>
+   <div class="full"><div id="formWarn" class="warn hidden"></div>
+    <div class="row" style="margin-top:6px"><button class="pri" id="save" type="submit">Save to library</button></div></div>
+  </form>
+ </div>
+</section>
+
+<main class="band">
+ <div class="wrap">
+  <div class="row" style="justify-content:space-between"><h2>Your library</h2><button class="pri" id="addBtn">Add material</button></div>
+  <div class="bar">
+   <input id="search" type="search" placeholder="Search titles, tags, notes" aria-label="Search library">
+   <select id="topicF" aria-label="Filter by topic"></select>
+   <select id="typeF" aria-label="Filter by type"></select>
+  </div>
+  <div id="list"></div>
+ </div>
+</main>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TYPES=['PDF','Notes','Article','Video','Book','Course','Claude chat','Slides','Image','Other'];
+const WHERE=['Stored here','Google Drive','Mac','Phone','Claude','Web','Paper'];
+const EXT={pdf:'application/pdf',md:'text/markdown',markdown:'text/markdown',txt:'text/plain',csv:'text/csv',json:'application/json',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',mp4:'video/mp4',webm:'video/webm'};
+const KIND={pdf:'PDF',md:'Notes',markdown:'Notes',txt:'Notes',doc:'Notes',docx:'Notes',pages:'Notes',ppt:'Slides',pptx:'Slides',key:'Slides',png:'Image',jpg:'Image',jpeg:'Image',gif:'Image',webp:'Image',heic:'Image',mp4:'Video',webm:'Video',mov:'Video',epub:'Book'};
+const STOP=new Set(['the','an','of','and','to','in','for','on','with','by','pdf','copy','final','new','v1','v2','v3']);
+$('#fType').innerHTML=TYPES.map(t=>`<option>${t}</option>`).join('');
+$('#fWhere').innerHTML=WHERE.map(t=>`<option>${t}</option>`).join('');
+let db=null,assets=null,col=null,items=[],loaded=false,pending=null,editing=null,forceSave=false;
+
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),3200)};
+const ext=n=>(String(n||'').match(/\.([a-z0-9]+)$/i)||[,''])[1].toLowerCase();
+const size=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
+const day=ms=>new Date(ms).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+function normUrl(u){try{const x=new URL(String(u).trim());x.hash='';for(const k of [...x.searchParams.keys()])if(/^(utm_|fbclid|gclid|si$|usp$)/.test(k))x.searchParams.delete(k);return(x.hostname.replace(/^www\./,'')+x.pathname.replace(/\/+$/,'')+x.search).toLowerCase()}catch(e){return''}}
+const isUrl=s=>/^https?:\/\/\S+$/i.test(String(s).trim());
+function toks(s){s=String(s||'').toLowerCase().replace(/\.[a-z0-9]{2,5}$/,'');const o=new Set();
+ for(const w of s.split(/[^\p{L}\p{N}]+/u)){if(!w)continue;
+  if(/[぀-ヿ㐀-鿿가-힯]/.test(w)){if(w.length===1)o.add(w);for(let i=0;i<w.length-1;i++)o.add(w.slice(i,i+2))}
+  else if(w.length>1&&!STOP.has(w))o.add(w)}return o}
+function sim(a,b){const A=toks(a),B=toks(b);if(!A.size||!B.size)return 0;let n=0;A.forEach(w=>B.has(w)&&n++);return 2*n/(A.size+B.size)}
+async function sha(file){try{const h=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());return[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}catch(e){return null}}
+
+function findMatches({text='',hash=null,fileName='',url=''},skip){
+ const t=text.trim(),uk=normUrl(url||(isUrl(t)?t:'')),out=[];
+ for(const it of items){if(it.id===skip)continue;let why='',r=9;
+  if(hash&&it.hash===hash){why='Same file';r=0}
+  else if(uk&&it.urlKey===uk){why='Same link';r=1}
+  else if(fileName&&it.fileName&&it.fileName.toLowerCase()===fileName.toLowerCase()){why='Same file name';r=2}
+  else{const s=Math.max(t&&!isUrl(t)?sim(t,it.title):0,fileName?sim(fileName,it.title):0,fileName&&it.fileName?sim(fileName,it.fileName):0);
+   if(s>=.6){why='Similar title';r=3}
+   else if(t.length>=3&&!isUrl(t)&&[it.title,it.topic,(it.tags||[]).join(' '),it.fileName].join(' ').toLowerCase().includes(t.toLowerCase())){why='Mentions it';r=4}}
+  if(why)out.push({it,why,r})}
+ return out.sort((a,b)=>a.r-b.r).slice(0,8)}
+
+function link(it){if(it.assetId)return'/_blob/'+it.assetId;if(it.url&&/^https:\/\//i.test(it.url))return it.url;return''}
+function renderCheck(){
+ const q=$('#q').value,res=$('#res');
+ if(!q.trim()&&!pending){res.innerHTML='';return}
+ if(!loaded){res.innerHTML='<div class="verdict dup">Still loading your library…</div>';return}
+ const m=findMatches({text:q,hash:pending?.hash,fileName:pending?.file.name});
+ const strong=m.some(x=>x.r<=2);
+ let h=m.length?`<div class="verdict dup">${strong?'You already have this.':'You may already have this. Check these first:'}</div>`
+  :`<div class="verdict new">Not in your library yet.</div>`;
+ h+=m.map(({it,why})=>{const l=link(it);return`<div class="hit"><div>${l?`<a href="${esc(l)}" target="_blank" rel="noopener">${esc(it.title)}</a>`:esc(it.title)}<small>${esc([it.type,it.topic,day(it.created)].filter(Boolean).join(' · '))}</small></div><span class="why">${why}</span></div>`}).join('');
+ h+=`<div class="row" style="margin-top:12px"><button class="${strong?'ghost':'pri'}" id="addFromCheck">${m.length?'Add anyway':'Add it'}</button><button class="ghost" id="clearCheck">Clear</button></div>`;
+ res.innerHTML=h;
+ $('#addFromCheck').onclick=()=>openForm(null,true);
+ $('#clearCheck').onclick=()=>{$('#q').value='';setPending(null);renderCheck()};
+}
+
+async function setPending(file){
+ if(!file){pending=null;showFile();return}
+ pending={file,hash:null};showFile();$('#res').innerHTML='<div class="verdict dup">Reading file…</div>';
+ const h=await sha(file);if(pending?.file!==file)return;pending.hash=h;renderCheck();
+}
+function showFile(){
+ const f=pending?.file;
+ $('#fFile').textContent=f?`${f.name} (${size(f.size)})${EXT[ext(f.name)]&&f.size<=33554432?' will be stored here':' – fingerprint only'}`:(editing&&editing.fileName?`Current: ${editing.fileName}`:'No file attached.');
+ $('#unpick').classList.toggle('hidden',!f);
+}
+
+function openForm(it,fromCheck){
+ editing=it||null;forceSave=false;$('#formWarn').classList.add('hidden');
+ $('#formTitle').textContent=it?'Edit material':'Add material';
+ $('#save').textContent=it?'Save changes':'Save to library';
+ const q=$('#q').value.trim();
+ $('#fTitle').value=it?it.title:(fromCheck&&q&&!isUrl(q)?q:(pending?pending.file.name.replace(/\.[^.]+$/,''):''));
+ $('#fUrl').value=it?it.url||'':(fromCheck&&isUrl(q)?q:'');
+ $('#fTopic').value=it?.topic||'';$('#fTags').value=(it?.tags||[]).join(', ');$('#fNotes').value=it?.notes||'';
+ $('#fType').value=it?.type||(pending?KIND[ext(pending.file.name)]||'Other':(isUrl(q)?'Article':'Notes'));
+ $('#fWhere').value=it?.where||(pending&&EXT[ext(pending.file.name)]?'Stored here':(/drive\.google|docs\.google/.test(q)?'Google Drive':/claude\.ai/.test(q)?'Claude':isUrl(q)?'Web':'Mac'));
+ if(it)pending=null;showFile();
+ $('#formSec').classList.remove('hidden');$('#formSec').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+ setTimeout(()=>$('#fTitle').focus({preventScroll:true}),300);
+}
+function closeForm(){$('#formSec').classList.add('hidden');editing=null;forceSave=false}
+
+$('#form').addEventListener('submit',async e=>{
+ e.preventDefault();if(!col){toast('Your library isn’t connected. Open this page signed in to Claude.');return}
+ const title=$('#fTitle').value.trim();if(!title)return;
+ const url=$('#fUrl').value.trim();
+ if(url&&!/^https?:\/\//i.test(url)){toast('Links need to start with https://');return}
+ if(!forceSave){const m=findMatches({text:title,hash:pending?.hash,fileName:pending?.file.name,url},editing?.id).filter(x=>x.r<=3);
+  if(m.length){const w=$('#formWarn');w.textContent=`Looks like a duplicate of “${m[0].it.title}” (${m[0].why.toLowerCase()}). Press save again to keep both.`;w.classList.remove('hidden');forceSave=true;return}}
+ const btn=$('#save');btn.disabled=true;btn.textContent='Saving…';
+ try{
+  const d={title,url,urlKey:url?normUrl(url):'',topic:$('#fTopic').value.trim(),type:$('#fType').value,where:$('#fWhere').value,
+   tags:$('#fTags').value.split(',').map(s=>s.trim()).filter(Boolean),notes:$('#fNotes').value.trim(),
+   fileName:editing?.fileName||'',fileSize:editing?.fileSize||0,hash:editing?.hash||'',assetId:editing?.assetId||'',
+   created:editing?.created||Date.now(),updated:Date.now()};
+  if(pending){const f=pending.file,t=EXT[ext(f.name)];
+   d.fileName=f.name;d.fileSize=f.size;d.hash=pending.hash||await sha(f)||'';d.assetId='';
+   if(t&&f.size<=33554432&&assets){try{const r=await assets.upload(f,{type:t});d.assetId=r.id;d.where='Stored here'}
+    catch(err){toast(err?.code==='quota_or_state'?'Storage is full: saved the details without the file.':'Couldn’t store the file, saved its details and fingerprint.')}}
+   else if(d.where==='Stored here')d.where='Mac'}
+  const ref=editing?col.doc(editing.id):col.doc();
+  await ref.set(d);
+  toast(editing?'Saved changes':'Added to your library');
+  closeForm();setPending(null);$('#q').value='';renderCheck();
+ }catch(err){toast(err?.code==='quota_exceeded'?'Your library is full. Delete some items first.':'Couldn’t save. Check your connection and try again.')}
+ finally{btn.disabled=false;btn.textContent=editing?'Save changes':'Save to library'}
+});
+
+function renderList(){
+ const topics=[...new Set(items.map(i=>i.topic).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ const tSel=$('#topicF'),cur=tSel.value;
+ tSel.innerHTML='<option value="">All topics</option>'+topics.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');tSel.value=topics.includes(cur)?cur:'';
+ $('#topics').innerHTML=topics.map(t=>`<option value="${esc(t)}">`).join('');
+ const ty=$('#typeF'),ct=ty.value;ty.innerHTML='<option value="">All types</option>'+TYPES.map(t=>`<option>${t}</option>`).join('');ty.value=ct;
+ const s=$('#search').value.trim().toLowerCase();
+ const list=items.filter(i=>(!tSel.value||i.topic===tSel.value)&&(!ty.value||i.type===ty.value)&&
+  (!s||[i.title,i.topic,i.notes,i.fileName,i.url,(i.tags||[]).join(' ')].join(' ').toLowerCase().includes(s)));
+ $('#stats').textContent=loaded?`${items.length} item${items.length===1?'':'s'} across ${topics.length} topic${topics.length===1?'':'s'}`:$('#stats').textContent;
+ if(!loaded){$('#list').innerHTML='<div class="empty">Loading…</div>';return}
+ if(!items.length){$('#list').innerHTML='<div class="empty">Your library is empty. Drop your first file in the box at the top, or press Add material.</div>';return}
+ if(!list.length){$('#list').innerHTML='<div class="empty">Nothing matches that search.</div>';return}
+ $('#list').innerHTML=list.map(i=>{const l=link(i);return`<article class="item" data-id="${esc(i.id)}">
+  <div><h3>${l?`<a href="${esc(l)}" target="_blank" rel="noopener">${esc(i.title)}</a>`:esc(i.title)}</h3>
+  <div class="meta">${esc([i.type,i.topic,i.where,i.fileName&&!i.assetId?i.fileName:'',i.fileSize?size(i.fileSize):'',day(i.created)].filter(Boolean).join(' · '))}</div>
+  ${(i.tags||[]).length?`<div class="tags">${i.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`:''}</div>
+  <div class="acts"><button data-a="edit">Edit</button><button data-a="del" class="danger">Delete</button></div>
+  ${i.notes?`<p class="notes">${esc(i.notes)}</p>`:''}</article>`}).join('');
+}
+$('#list').addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;const id=b.closest('.item').dataset.id,it=items.find(x=>x.id===id);if(!it)return;
+ if(b.dataset.a==='edit')openForm(it);
+ if(b.dataset.a==='del'){b.textContent='Sure?';b.dataset.a='del2';setTimeout(()=>{if(b.isConnected&&b.dataset.a==='del2'){b.textContent='Delete';b.dataset.a='del'}},4000);return}
+ if(b.dataset.a==='del2'){b.disabled=true;try{await col.doc(id).delete();if(it.assetId&&assets)assets.delete(it.assetId).catch(()=>{});toast('Deleted')}catch(err){b.disabled=false;toast('Couldn’t delete. Try again.')}}
+});
+
+$('#q').addEventListener('input',renderCheck);
+$('#search').addEventListener('input',renderList);$('#topicF').addEventListener('change',renderList);$('#typeF').addEventListener('change',renderList);
+$('#addBtn').onclick=()=>openForm(null,false);$('#cancel').onclick=closeForm;
+const fi=$('#fileIn'),drop=$('#drop');
+drop.onclick=()=>fi.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fi.click()}};
+$('#pick').onclick=()=>fi.click();$('#unpick').onclick=()=>{setPending(null);renderCheck()};
+fi.onchange=()=>{if(fi.files[0])setPending(fi.files[0]);fi.value=''};
+['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('on')}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('on')}));
+drop.addEventListener('drop',e=>{const f=e.dataTransfer?.files?.[0];if(f)setPending(f)});
+renderList();
+
+(async()=>{
+ if(!window.claude?.use){$('#stats').textContent='Open this page on claude.ai to use your library.';return}
+ const [d,u,a]=await Promise.all([claude.use('db'),claude.use('user'),claude.use('assets')]);
+ assets=a;const id=u?await u.id():null;
+ if(!d||!id){$('#stats').textContent='Sign in to Claude to open your library.';return}
+ db=d;col=db.collection('data/users/'+id);
+ const timer=setTimeout(()=>{if(!loaded)$('#stats').textContent='Can’t reach your library yet. Check your connection.'},10000);
+ col.onSnapshot(snap=>{
+  items=snap.docs.map(x=>({id:x.id,...x.data()})).sort((p,q)=>(q.created||0)-(p.created||0));
+  if(!snap.metadata.fromCache){loaded=true;clearTimeout(timer)}else if(items.length)loaded=true;
+  renderList();renderCheck();
+ },err=>{clearTimeout(timer);$('#stats').textContent='Lost the connection to your library. Reload to try again.'});
+})();
+}
+</script>
+</body>
+</html>
