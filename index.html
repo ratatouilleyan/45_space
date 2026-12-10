@@ -341,8 +341,8 @@ input[type=search]::-webkit-search-cancel-button{filter:grayscale(1)}
    <label class="full"><span>Title</span><input id="tTitle" required placeholder="e.g. Physics IA: final report"></label>
    <label><span>Subject</span><select id="tSubj"></select></label>
    <label><span>Kind</span><select id="tKind"></select></label>
-   <label><span>Due date (hand in)</span><input id="tDue" type="date"></label>
-   <label><span>Do date (work on it)</span><input id="tDo" type="date"></label>
+   <label><span>Due date (optional)</span><input id="tDue" type="date"></label>
+   <label><span>Do date (optional)</span><input id="tDo" type="date"></label>
    <label><span>Effort</span><select id="tEffort"><option>Small</option><option selected>Medium</option><option>Large</option></select></label>
    <label><span>Priority</span><select id="tPri"><option>Low</option><option selected>Medium</option><option>High</option></select></label>
    <label class="full"><span>Notes</span><textarea id="tNotes" rows="2"></textarea></label>
@@ -502,7 +502,7 @@ function taskRow(t,opt={}){
  const sub=[p?`↳ ${p.title}`:'',on?'timing now':'',spent?`${dur(spent)} so far`:'',opt.showDo&&t.doDate?`do ${rel(t.doDate)}`:'',opt.showDue!==false&&d?`due ${rel(d)}`:''].filter(Boolean).join(' · ');
  return`<div class="tk${t.done?' done':''}${on?' on':''}" data-id="${esc(t.id)}"><button class="cb${t.done?' on':''}" data-act="done" aria-label="${t.done?'Mark not done':'Mark done'}"></button>
   <div class="tt" data-act="edit"><b>${esc(t.title)}</b>${sub?`<small>${esc(sub)}</small>`:''}${t.syncErr?`<small>sync: ${esc(t.syncErr)}</small>`:''}</div>
-  <div class="r">${on?`<span class="live" data-live>${clock(elapsed())}</span>`:`${opt.dots&&!t.parentId?`<span class="dots" title="planned steps">${planDots(t)}</span>`:''}<span class="tg">${esc(subjOf(p||t).toLowerCase())}</span>`}${t.done?'':`<button class="play" data-act="time" aria-label="${on?'Stop timer':'Start timer'}">${on?SVG_STOP:SVG_PLAY}</button>`}</div></div>`}
+  <div class="r">${on?`<span class="live" data-live>${clock(elapsed())}</span>`:`${opt.dots&&!t.parentId&&t.kind!=='exam'?`<span class="dots" title="planned steps">${planDots(t)}</span>`:''}<span class="tg">${esc(subjOf(p||t).toLowerCase())}</span>`}${t.done?'':`<button class="play" data-act="time" aria-label="${on?'Stop timer':'Start timer'}">${on?SVG_STOP:SVG_PLAY}</button>`}</div></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const row=b.closest('[data-id]');if(!row||!row.classList.contains('tk'))return;
  const id=row.dataset.id;if(b.dataset.act==='time'){toggleTimer(tasks.find(x=>x.id===id));return}if(b.dataset.act==='done')toggleDone(id);if(b.dataset.act==='edit')openTask(tasks.find(x=>x.id===id))});
 
@@ -649,7 +649,7 @@ function renderPlan(){
  $('#board').innerHTML=[...Array(7)].map((_,i)=>{const day=addD(weekStart,i);
   const dos=tasks.filter(x=>x.doDate===day).sort((a,b)=>a.done-b.done),dues=tasks.filter(x=>!x.parentId&&x.due===day);
   return`<div class="day${day===t?' now':''}" data-day="${day}"><h4>${pd(day).toLocaleDateString(undefined,{weekday:'short'})}<span>${pd(day).getDate()}</span></h4>${dues.map(x=>chip(x,true)).join('')}${dos.map(x=>chip(x)).join('')}</div>`}).join('');
- const un=tasks.filter(x=>!x.done&&!x.doDate&&!steps(x.id).length).sort((a,b)=>(dueOf(a)||'9').localeCompare(dueOf(b)||'9'));
+ const un=tasks.filter(x=>!x.done&&!x.doDate&&x.kind!=='exam'&&!steps(x.id).length).sort((a,b)=>(dueOf(a)||'9').localeCompare(dueOf(b)||'9'));
  $('#tray').innerHTML=un.length?un.map(x=>chip(x)).join(''):'<span class="m mut" style="font-size:13px">everything has a do date</span>'}
 $('#wPrev').onclick=()=>{weekStart=addD(weekStart,-7);renderPlan()};$('#wNext').onclick=()=>{weekStart=addD(weekStart,7);renderPlan()};$('#wToday').onclick=()=>{weekStart=monday(today());renderPlan()};
 async function moveTask(id,day){const t=tasks.find(x=>x.id===id);if(!t||(t.doDate||'')===day)return;await tcol.doc(id).update({doDate:day,updated:Date.now()});syncLater(id);toast(day?`Planned for ${fmt(day)}`:'Moved to not planned')}
@@ -673,7 +673,7 @@ pv.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;c
 function renderDeadlines(){
  $('#dlFilter').innerHTML=['',...GROUPS].map(g=>`<button class="fchip" data-s="${g}" aria-pressed="${dlSubj===g}">${g?esc(g.toLowerCase()):'all'}</button>`).join('');
  const t=today(),list=tasks.filter(x=>!x.parentId&&!x.done&&(!dlSubj||subjOf(x)===dlSubj));
- const gs=[['Overdue',x=>x.due&&x.due<t],['This week',x=>x.due&&x.due>=t&&diff(x.due,t)<7],['This month',x=>x.due&&diff(x.due,t)>=7&&diff(x.due,t)<31],['Later',x=>x.due&&diff(x.due,t)>=31],['No due date',x=>!x.due]];
+ const gs=[['Overdue',x=>x.due&&x.due<t],['This week',x=>x.due&&x.due>=t&&diff(x.due,t)<7],['This month',x=>x.due&&diff(x.due,t)>=7&&diff(x.due,t)<31],['Later',x=>x.due&&diff(x.due,t)>=31]];
  const h=gs.map(([n,f])=>{const g=list.filter(f).sort((a,b)=>(a.due||'').localeCompare(b.due||''));return g.length?`<div class="grp"><span class="lbl">${n}</span>${g.map(x=>taskRow(x,{dots:true})).join('')}</div>`:''}).join('');
  const done=tasks.filter(x=>!x.parentId&&x.done&&(!dlSubj||subjOf(x)===dlSubj)).length;
  $('#dlList').innerHTML=(h||'<div class="empty">Nothing due. Add a deadline with the + in the dock.</div>')+(done?`<p class="m mut" style="font-size:13px;margin-top:20px">${done} finished</p>`:'')}
@@ -768,7 +768,6 @@ $('#tForm').addEventListener('submit',async e=>{e.preventDefault();if(!tcol){toa
  const title=$('#tTitle').value.trim();if(!title)return;
  let doDate=$('#tDo').value,due=$('#tDue').value;const effort=$('#tEffort').value;
  const st=$$('#steps .st').map(r=>({id:r.dataset.sid,title:r.children[0].value.trim(),doDate:r.children[1].value})).filter(s=>s.title);
- if(!editingT&&!doDate&&due&&!st.length){const back=effort==='Small'?1:effort==='Large'?4:2;doDate=addD(due,-back);if(doDate<today())doDate=today()}
  const data={title,subject:$('#tSubj').value,kind:$('#tKind').value,due,doDate,effort,priority:$('#tPri').value,notes:$('#tNotes').value.trim()};
  const btn=$('#tSave');btn.disabled=true;
  try{
