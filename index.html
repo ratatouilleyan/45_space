@@ -225,6 +225,7 @@ input[type=search]::-webkit-search-cancel-button{filter:grayscale(1)}
 .rs p{margin:6px 0 0;font-size:13.5px;color:var(--mut)}.rs .old{font:11px var(--mono);border:1px solid var(--ink);padding:1px 5px;color:var(--ink)}
 .rs .ac{display:flex;gap:6px}.rs .ac button{font:11px var(--mono);background:none;border:1px solid var(--line);padding:4px 7px;cursor:pointer;color:var(--ink)}
 .rs .u{width:20px;height:20px;border:1.5px solid var(--ink);background:none;cursor:pointer;margin-top:2px;font:12px/1 var(--mono);padding:0}.rs.used .u{background:var(--ink);color:var(--paper)}
+.infos{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;margin:0 0 16px;font:12px var(--mono)}.infos a{color:var(--ink);border:1px solid var(--ink);padding:5px 9px;text-decoration:none;background:var(--card)}.infos a:hover{background:var(--ink);color:var(--paper)}.infos .lbl{margin-right:2px}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 @media(max-width:1100px){.cal{display:none}}
@@ -298,6 +299,7 @@ input[type=search]::-webkit-search-cancel-button{filter:grayscale(1)}
   <section class="view" id="v-subjects">
    <div class="vh"><div><h2>Subjects</h2><p>Towers grow with open tasks. Tap a subject to see its work and materials.</p></div></div>
    <div class="paper" style="margin-bottom:18px"><div class="fig" id="fig"><svg id="map" role="img" aria-label="Subjects as towers; taller means more open tasks"></svg><div id="pill" class="hidden"></div></div></div>
+   <div class="infos" id="subNotes"></div>
    <div class="subs" id="subCards"></div>
    <div id="subDetail"></div>
   </section>
@@ -320,8 +322,9 @@ input[type=search]::-webkit-search-cancel-button{filter:grayscale(1)}
 
   <!-- RESOURCES -->
   <section class="view" id="v-resources">
-   <div class="vh"><div><h2>Resources</h2><p>Sources for your IAs, EE and TOK. Each one goes into Notion › <a id="rNotion" href="https://app.notion.com/p/43260a85c2be81bb8615ee268b2bae58" target="_blank" rel="noopener" style="color:inherit">IA Resources ↗</a></p></div><button class="btn pri" id="rAddBtn">Add resource</button></div>
+   <div class="vh"><div><h2>Resources</h2><p>Sources for your IAs, IOs, EE and TOK. Each one goes into Notion › <a id="rNotion" href="https://app.notion.com/p/43260a85c2be81bb8615ee268b2bae58" target="_blank" rel="noopener" style="color:inherit">IA Resources ↗</a></p></div><button class="btn pri" id="rAddBtn">Add resource</button></div>
    <form class="rq" id="rQuick"><input id="rqIn" placeholder="paste a link, or type a title" aria-label="Link or title"><select id="rqIA" aria-label="Which IA"></select><button class="btn pri sm">Add</button></form>
+   <div class="infos" id="rInfo"></div>
    <div class="chips" id="rFilter"></div>
    <div id="rList"></div>
   </section>
@@ -454,8 +457,11 @@ const NOTION_DS='c5060a85-c2be-829f-a073-071258376677';
 const NOTION='Notion',GCAL='Google Calendar',DRIVE='Google Drive';
 const CAL_NAME='45/space';
 const RES_DS='43260a85-c2be-8125-a261-000b4203f24f';
-const IAS=['Econ IA','CS IA','Math IA','Physics IA','English IA','Chinese IA','EE','TOK','Other'];
-const RTYPES=['Article','Data','Paper','Video','Book','Website','Docs','Example IA'];
+const IAS=['Econ IA','CS IA','Math IA','Physics IA','English IO','Chinese IO','EE','TOK','Other'];
+const IA_INFO={'Econ IA':'https://app.notion.com/p/42960a85c2be80b28d9acdafc9477c96','CS IA':'https://app.notion.com/p/42360a85c2be802a848acd7f4df326d9'};
+const NOTES={Math:'43260a85c2be81a49026ed2c82379db9',CS:'43260a85c2be81569bffe4037ac50a27',Physics:'43260a85c2be81898943cdd51030e40b',English:'43260a85c2be81b894ebc5aaf85e054f',Chinese:'43260a85c2be8149bae3ef5aef19a3ce',Economics:'42860a85c2be8010b7f0c044739e83d9'};
+const notesUrl=k=>NOTES[k]?'https://app.notion.com/p/'+NOTES[k]:'';
+const RTYPES=['Info','Article','Data','Paper','Video','Book','Website','Docs','Example IA'];
 const EE_MS=['Choose subject','Find supervisor','Research question','First reflection (RPPF)','Research and notes','Interim reflection','Full draft','Supervisor feedback','Final draft','Final reflection (viva)'];
 const TOK_MS=['Exhibition: choose prompt','Exhibition: pick 3 objects','Exhibition: write commentaries','Exhibition: final','Essay: choose title','Essay: outline','Essay: draft','Essay: final'];
 $('#tSubj').innerHTML=GROUPS.map(g=>`<option>${g}</option>`).join('');
@@ -666,6 +672,7 @@ async function saveRes(id,data){if(!rcol){toast('Open 45/space on claude.ai to s
  else{const ref=rcol.doc();await ref.set({title:'',url:'',ia:'Other',type:'Website',source:'',published:'',accessed:today(),notes:'',used:false,notionUrl:'',created:Date.now(),...data,updated:Date.now()});id=ref.id}
  setTimeout(()=>syncRes(id),50);return id}
 function renderRes(){
+ $('#rInfo').innerHTML=Object.entries(IA_INFO).map(([k,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(k)} info ↗</a>`).join('');
  const counts={};for(const r of res)counts[r.ia]=(counts[r.ia]||0)+1;
  const used=IAS.filter(x=>counts[x]);if(rFil&&!counts[rFil])rFil='';
  $('#rFilter').innerHTML=res.length?[['','All '+res.length],...used.map(x=>[x,`${x} ${counts[x]}`])].map(([k,l])=>`<button class="btn sm ghost" data-f="${esc(k)}" aria-pressed="${rFil===k}">${esc(l)}</button>`).join(''):'';
@@ -806,6 +813,7 @@ const svg=$('#map'),fig=$('#fig'),pill=$('#pill');let cur={},target={},anim=0,ce
 function openCount(k){return tasks.filter(x=>!x.done&&subjOf(parentOf(x)||x)===k).length}
 function renderSubjects(){
  const t=today();
+ $('#subNotes').innerHTML='<span class="lbl">Notes</span>'+SUBJ.map(s=>`<a href="${notesUrl(s.k)}" target="_blank" rel="noopener">${esc(s.n)} ↗</a>`).join('');
  $('#subCards').innerHTML=[...SUBJ,{k:'Core',n:'Core',lv:'EE · TOK · CAS'},{k:'Life',n:'Life',lv:'everything else'}].map(s=>{
   const nx=tasks.filter(x=>!x.done&&!x.parentId&&subjOf(x)===s.k&&x.due&&x.due>=t).sort((a,b)=>a.due.localeCompare(b.due))[0];
   const ia=tasks.filter(x=>!x.parentId&&subjOf(x)===s.k&&x.kind==='IA');const iaSt=ia.flatMap(x=>steps(x.id));const iaDone=iaSt.filter(x=>x.done).length;
@@ -814,7 +822,7 @@ function renderSubjects(){
    <p>next: ${nx?esc(nx.title)+' · '+fmt(nx.due):'nothing due'}<br>${openCount(s.k)} open · ${dur(sumIn(monday(t),addD(monday(t),6),s.k))||'0 min'} this week · ${mats} material${mats===1?'':'s'}${ia.length?`<br>IA: ${iaDone} of ${iaSt.length||1} steps`:''}</p>${ia.length?`<div class="bar"><span style="width:${iaSt.length?iaDone/iaSt.length*100:0}%"></span></div>`:''}</button>`}).join('');
  if(subSel){const ts=tasks.filter(x=>!x.done&&subjOf(parentOf(x)||x)===subSel).sort((a,b)=>(a.doDate||dueOf(a)||'9').localeCompare(b.doDate||dueOf(b)||'9'));
   const ms=items.filter(i=>i.topic===subSel);
-  $('#subDetail').innerHTML=`<div class="two"><div class="paper"><span class="lbl">${esc(subjName(subSel))} · open tasks</span>${ts.map(x=>taskRow(x,{showDo:true})).join('')||'<div class="empty">nothing open</div>'}</div>
+  $('#subDetail').innerHTML=`${notesUrl(subSel)?`<div class="infos" style="margin-top:22px"><a href="${notesUrl(subSel)}" target="_blank" rel="noopener">${esc(subjName(subSel))} notes in Notion ↗</a>${Object.keys(IA_INFO).filter(k=>k.startsWith(subSel==='Economics'?'Econ':subSel)).map(k=>`<a href="${IA_INFO[k]}" target="_blank" rel="noopener">${esc(k)} info ↗</a>`).join('')}<a href="#resources">resources</a></div>`:''}<div class="two"><div class="paper"><span class="lbl">${esc(subjName(subSel))} · open tasks</span>${ts.map(x=>taskRow(x,{showDo:true})).join('')||'<div class="empty">nothing open</div>'}</div>
    <div class="paper"><span class="lbl">Materials</span>${ms.slice(0,12).map(i=>{const l=link(i);return`<div class="tk" style="grid-template-columns:minmax(0,1fr)"><div>${l?`<a href="${esc(l)}" target="_blank" rel="noopener" style="color:inherit">${esc(i.title)}</a>`:esc(i.title)}<small>${esc(i.type||'')}</small></div></div>`}).join('')||'<div class="empty">no materials yet</div>'}</div></div>`}
  else $('#subDetail').innerHTML='';
  const max=Math.max(1,...GROUPS.map(openCount));target={};for(const g of GROUPS)target[g]=openCount(g)/max;animate()}
@@ -1115,7 +1123,7 @@ $('#bGo').onclick=async()=>{if(!bulk||bulkBusy)return;if(!col||!mcp){toast('Open
  mcp=m;sample=s;setSync();if(mcp){mcp.listTools().then(r=>{fileArgs=!!r?.fileArgs}).catch(()=>{});loadCal()}
  uid=u?await u.id():null;if(!d||!uid){$('#sync').textContent='sign in to Claude to use';return}
  db=d;col=db.collection('data/users/'+uid);spaceDoc=db.doc('data/users/'+uid+'/space');tcol=spaceDoc.collection('tasks');scol=spaceDoc.collection('sessions');rcol=spaceDoc.collection('resources');
- rcol.onSnapshot(snap=>{res=snap.docs.map(x=>({id:x.id,...x.data()}));if(mcp&&!snap.metadata.fromCache)for(const r of res)if(!r.notionUrl&&!rTried.has(r.id)&&Date.now()-(r.updated||0)>8000){rTried.add(r.id);syncRes(r.id)}if(view==='resources')renderRes()},()=>{});
+ rcol.onSnapshot(snap=>{res=snap.docs.map(x=>({id:x.id,...x.data()}));for(const r of res)if(/^(English|Chinese) IA$/.test(r.ia||'')){r.ia=r.ia.replace(/IA$/,'IO');saveRes(r.id,{ia:r.ia})}if(mcp&&!snap.metadata.fromCache)for(const r of res)if(!r.notionUrl&&!rTried.has(r.id)&&Date.now()-(r.updated||0)>8000){rTried.add(r.id);syncRes(r.id)}if(view==='resources')renderRes()},()=>{});
  scol.onSnapshot(snap=>{sessions=snap.docs.map(x=>({id:x.id,...x.data()}));render()},()=>{});
  const timer=setTimeout(()=>{if(!loadedT)$('#sync').textContent='can’t reach your data yet'},10000);
  col.onSnapshot(snap=>{const all=snap.docs.map(x=>({id:x.id,...x.data()}));const st=all.find(x=>x.id==='_settings');if(st)settings={rootId:st.rootId||'',folders:{...(st.folders||{})}};
