@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>45/space</title>
-<meta name="claude:search" content="An IB study manager called 45/space in a cinematic frosted-glass style over a lake photograph. Today shows a typed to-do slip, the next deadline and calendar events; Plan is a week board of do dates; Deadlines lists what is due; Subjects, Core and Library hold coursework and saved materials; a stopwatch on each task feeds an Hours page of study time by subject. It syncs tasks with Notion and Google Calendar, like a student planner or bullet journal.">
+<meta name="claude:search" content="An IB study manager called 45/space in a cinematic frosted-glass style over a lake photograph. Today shows a big date over the photo, the day's to-do list, the next deadline and calendar events, and a small mini view fits a menu-bar window; Plan is a week board of do dates; Deadlines lists what is due; Subjects, Core and Library hold coursework and saved materials; Resources collects IA sources, Memos catches quick thoughts, and a stopwatch on each task feeds an Hours page of study time by subject. It syncs tasks with Notion and Google Calendar, like a student planner or bullet journal.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Special+Elite&family=Inter:wght@200;300;400;500&family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -357,6 +357,16 @@ body.v-mini .layout{grid-template-columns:minmax(0,1fr);padding:14px 14px 0;max-
 .mq{display:flex;gap:8px;align-items:center}.mq select{flex:1;min-height:40px;border-radius:999px;padding:0 14px}
 .mnext{display:block;width:100%;text-align:left;font:inherit;cursor:pointer}
 .mnext b{display:block;font:italic 400 20px/1.2 var(--tw);margin:5px 0 3px}.mnext span:last-child{font:300 12px Inter;color:var(--mut)}
+/* memos */
+.memo{border-radius:22px;padding:14px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);margin-bottom:22px;display:flex;flex-direction:column;gap:10px}
+.memo textarea{resize:vertical;min-height:90px;font:300 16px/1.5 'Open Sans',Inter;background:transparent;box-shadow:none;padding:6px 4px}
+.mm-day{margin-top:22px}.mm-day>.lbl{display:block;margin-bottom:4px}
+.mo{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:start;padding:11px 0;border-top:1px solid rgba(255,255,255,.1)}
+.mo time{font:300 13px Inter;color:var(--mut);font-variant-numeric:tabular-nums;padding-top:2px}
+.mo p{margin:0;font:400 15px/1.5 'Open Sans',Inter;white-space:pre-wrap;overflow-wrap:anywhere}
+.mo small{display:block;font:300 12px Inter;color:var(--mut);margin-top:3px}
+.mo button{font:400 11px Inter;background:none;border:0;color:var(--mut);cursor:pointer;padding:4px 6px;border-radius:999px}.mo button:hover{background:rgba(255,255,255,.1);color:var(--ink)}
+.mmemo{display:flex;gap:8px;align-items:center;padding:10px 12px}.mmemo input{min-height:38px;border-radius:999px;padding:0 14px;font-size:14.5px}
 /* icon view keeps its own type */
 @media(max-width:860px){
  .side{flex-direction:row;padding:16px;border-radius:24px;gap:4px}.side .brand{margin:0 0 6px 6px}.side a.v{padding:8px 10px;font-size:10.5px}
@@ -377,6 +387,7 @@ body.v-mini .layout{grid-template-columns:minmax(0,1fr);padding:14px 14px 0;max-
   <a class="v" href="#subjects" data-v="subjects">Subjects</a>
   <a class="v" href="#core" data-v="core">Core</a>
   <a class="v" href="#resources" data-v="resources">Resources</a>
+  <a class="v" href="#memos" data-v="memos">Memos</a>
   <a class="v" href="#hours" data-v="hours">Hours</a>
   <a class="v" href="#library" data-v="library">Library</a>
   <div id="sync">connecting…</div>
@@ -414,6 +425,7 @@ body.v-mini .layout{grid-template-columns:minmax(0,1fr);padding:14px 14px 0;max-
     <div id="mList"></div>
     <form class="quick" id="mQuick"><input id="mQuickIn" placeholder="Add something for today" aria-label="Add a task for today"><button class="btn sm pri">Add</button></form>
    </div>
+   <form class="glass mcard mmemo" id="mMemo"><input id="mMemoIn" placeholder="Quick memo → Notion" aria-label="Quick memo"><button class="btn sm">Save</button></form>
    <button class="glass mcard mnext" id="mNext"><span class="lbl">Next deadline</span><b id="mNextT">nothing due</b><span id="mNextW"></span></button>
   </section>
 
@@ -465,6 +477,13 @@ body.v-mini .layout{grid-template-columns:minmax(0,1fr);padding:14px 14px 0;max-
    <div class="infos" id="rInfo"></div>
    <div class="chips" id="rFilter"></div>
    <div id="rList"></div>
+  </section>
+
+  <!-- MEMOS -->
+  <section class="view" id="v-memos">
+   <div class="vh"><div><h2>Memos</h2><p>Catch a thought before it slips away. Each one goes into Notion › <a href="https://app.notion.com/p/43360a85c2be811abfecdc8f3b4cfda3" target="_blank" rel="noopener" style="color:inherit">Memos ↗</a> with the date and time.</p></div></div>
+   <form class="memo" id="memoF"><textarea id="memoIn" rows="3" placeholder="What's on your mind?" aria-label="Memo"></textarea><div class="row" style="justify-content:space-between"><span class="note-s">⌘ + Enter to save</span><button class="btn pri">Save memo</button></div></form>
+   <div id="memoList"></div>
   </section>
 
   <!-- HOURS -->
@@ -619,6 +638,7 @@ function rel(s){const n=diff(s,today());return n===0?'today':n===1?'tomorrow':n=
 /* ---------- state ---------- */
 let db=null,uid=null,col=null,tcol=null,spaceDoc=null,mcp=null,sample=null,fileArgs=false;
 const rTried=new Set();
+let memos=[],mcol=null;const mTried=new Set();
 let items=[],tasks=[],sessions=[],res=[],rcol=null,rFil='',editingR=null,scol=null,space={core:{},imported:false,calId:'',timer:null},settings={folders:{}},loadedL=false,loadedT=false;
 let view='today',weekStart=monday(today()),dlSubj='',subSel='',calEvents=null;
 const pendingSync=new Set();
@@ -763,6 +783,35 @@ $('#mQuick').addEventListener('submit',async e=>{e.preventDefault();const v=$('#
 $('#mNext').onclick=()=>{const x=tasks.find(y=>y.id===$('#mNext').dataset.id);if(x)openTask(x)};
 setInterval(()=>{if(view==='mini'){const d=new Date();$('#mClock').textContent=`${pad(d.getHours())}:${pad(d.getMinutes())}`}},15000);
 
+/* ---------- memos: one Notion page, newest first ---------- */
+const MEMO_PAGE='43360a85c2be811abfecdc8f3b4cfda3',MEMO_ANCHOR='Quick thoughts from 45/space. Newest first.';
+const mStamp=ms=>{const d=new Date(ms);return`${d.getDate()} ${d.toLocaleDateString('en-GB',{month:'short'})} ${d.getFullYear()} · ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const mdEsc=x=>x.replace(/[\\*_`<>\[\]~]/g,c=>'\\'+c);
+function memoMd(m){const lines=String(m.text).split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ return`- **${mStamp(m.at)}**  ${mdEsc(lines[0]||'')}`+lines.slice(1).map(l=>`\n\t${mdEsc(l)}`).join('')}
+async function syncMemo(id){const m=memos.find(x=>x.id===id);if(!m||!mcp||m.synced)return;
+ pendingSync.add('m'+id);setSync();const patch={};
+ try{try{await call(NOTION,'notion-update-page',{page_id:MEMO_PAGE,command:'insert_content',content:memoMd(m),position:{type:'after_content',anchor:MEMO_ANCHOR},allow_async:false})}
+  catch(e){if(e?.code!=='tool_error')throw e;await call(NOTION,'notion-update-page',{page_id:MEMO_PAGE,command:'insert_content',content:memoMd(m),allow_async:false})}
+  patch.synced=true;patch.syncErr=''}
+ catch(e){patch.syncErr=connMsg(e?.server||'Notion',e);toast(patch.syncErr)}
+ finally{pendingSync.delete('m'+id);setSync()}
+ await mcol.doc(id).update(patch).catch(()=>{});if(view==='memos')renderMemos()}
+async function addMemo(text){text=text.trim();if(!text)return false;if(!mcol){toast('Open 45/space on claude.ai to save memos');return false}
+ const ref=mcol.doc();await ref.set({text,at:Date.now(),synced:false,syncErr:''});setTimeout(()=>syncMemo(ref.id),50);toast('Memo saved · sending to Notion');return true}
+function renderMemos(){
+ const list=[...memos].sort((a,b)=>(b.at||0)-(a.at||0));
+ if(!list.length){$('#memoList').innerHTML=`<div class="empty">${mcol?'No memos yet.':'Open 45/space on claude.ai to keep memos.'}</div>`;return}
+ const days=[];for(const m of list){const d=ymd(new Date(m.at));let g=days.find(x=>x.d===d);if(!g)days.push(g={d,ms:[]});g.ms.push(m)}
+ $('#memoList').innerHTML=days.map(g=>`<div class="mm-day"><span class="lbl">${esc(g.d===today()?'Today':rel(g.d)==='yesterday'?'Yesterday':pd(g.d).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}))}</span>${g.ms.map(m=>{const d=new Date(m.at);
+  return`<div class="mo" data-mo="${esc(m.id)}"><time>${pad(d.getHours())}:${pad(d.getMinutes())}</time><div><p>${esc(m.text)}</p>${m.syncErr?`<small>⚠ not in Notion yet · <button data-mact="retry">retry</button></small>`:m.synced?'':mcp?'<small>sending…</small>':''}</div><button data-mact="del" aria-label="Delete memo">delete</button></div>`}).join('')}</div>`).join('')}
+$('#memoF').addEventListener('submit',async e=>{e.preventDefault();if(await addMemo($('#memoIn').value))$('#memoIn').value=''});
+$('#memoIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();$('#memoF').requestSubmit()}});
+$('#mMemo').addEventListener('submit',async e=>{e.preventDefault();if(await addMemo($('#mMemoIn').value))$('#mMemoIn').value=''});
+$('#memoList').addEventListener('click',async e=>{const b=e.target.closest('[data-mact]');if(!b)return;const id=b.closest('[data-mo]').dataset.mo,m=memos.find(x=>x.id===id);if(!m)return;
+ if(b.dataset.mact==='retry')syncMemo(id);
+ if(b.dataset.mact==='del'){await mcol.doc(id).delete();toast(m.synced?'Deleted here. It’s still in Notion › Memos.':'Deleted')}});
+
 /* ---------- hours ---------- */
 let hRange='week',hEdit='';
 $('#qSubj').innerHTML=GROUPS.map(g=>`<option>${g}</option>`).join('');
@@ -881,7 +930,7 @@ Reply with JSON only: {"title":"clean readable title","source":"publisher or aut
  catch(e){toast('No suggestion this time')}finally{b.disabled=false;b.textContent='✳ Fill in'}};
 
 /* ---------- views ---------- */
-function go(v){view=['today','mini','plan','deadlines','subjects','core','resources','hours','library'].includes(v)?v:'today';
+function go(v){view=['today','mini','plan','deadlines','subjects','core','resources','memos','hours','library'].includes(v)?v:'today';
  for(const s of $$('.view'))s.classList.toggle('on',s.id==='v-'+view);
  for(const c of [...document.body.classList])if(c.startsWith('v-'))document.body.classList.remove(c);
  document.body.classList.add('v-'+view);
@@ -899,7 +948,7 @@ function showIcon(){iconMode=true;const v=document.createElement('div');v.id='ic
  setTimeout(()=>{try{location.replace('#today')}catch(e){}},400)}
 for(const b of $$('.dock [data-go]'))b.onclick=()=>{location.hash=b.dataset.go};
 
-function render(){renderToday();if(view==='mini')renderMini();if(view==='plan')renderPlan();if(view==='deadlines')renderDeadlines();if(view==='subjects')renderSubjects();if(view==='core')renderCore();if(view==='resources')renderRes();if(view==='hours')renderHours();if(view==='library'){renderList();renderCheck()}}
+function render(){renderToday();if(view==='mini')renderMini();if(view==='plan')renderPlan();if(view==='deadlines')renderDeadlines();if(view==='subjects')renderSubjects();if(view==='core')renderCore();if(view==='resources')renderRes();if(view==='memos')renderMemos();if(view==='hours')renderHours();if(view==='library'){renderList();renderCheck()}}
 
 /* ---------- today ---------- */
 function renderToday(){
@@ -1285,7 +1334,8 @@ $('#bGo').onclick=async()=>{if(!bulk||bulkBusy)return;if(!col||!mcp){toast('Open
  const [d,u,m,s]=await Promise.all([claude.use('db'),claude.use('user'),claude.use('mcp'),claude.use('sample')]);
  mcp=m;sample=s;setSync();if(mcp){mcp.listTools().then(r=>{fileArgs=!!r?.fileArgs}).catch(()=>{});loadCal()}
  uid=u?await u.id():null;if(!d||!uid){$('#sync').textContent='sign in to Claude to use';return}
- db=d;col=db.collection('data/users/'+uid);spaceDoc=db.doc('data/users/'+uid+'/space');tcol=spaceDoc.collection('tasks');scol=spaceDoc.collection('sessions');rcol=spaceDoc.collection('resources');
+ db=d;col=db.collection('data/users/'+uid);spaceDoc=db.doc('data/users/'+uid+'/space');tcol=spaceDoc.collection('tasks');scol=spaceDoc.collection('sessions');rcol=spaceDoc.collection('resources');mcol=spaceDoc.collection('memos');
+ mcol.onSnapshot(snap=>{memos=snap.docs.map(x=>({id:x.id,...x.data()}));if(mcp&&!snap.metadata.fromCache)for(const m of memos)if(!m.synced&&!mTried.has(m.id)&&Date.now()-(m.at||0)>8000){mTried.add(m.id);syncMemo(m.id)}if(view==='memos')renderMemos()},()=>{});
  rcol.onSnapshot(snap=>{res=snap.docs.map(x=>({id:x.id,...x.data()}));for(const r of res)if(/^(English|Chinese) IA$/.test(r.ia||'')){r.ia=r.ia.replace(/IA$/,'IO');saveRes(r.id,{ia:r.ia})}if(mcp&&!snap.metadata.fromCache)for(const r of res)if(!r.notionUrl&&!rTried.has(r.id)&&Date.now()-(r.updated||0)>8000){rTried.add(r.id);syncRes(r.id)}if(view==='resources')renderRes()},()=>{});
  scol.onSnapshot(snap=>{sessions=snap.docs.map(x=>({id:x.id,...x.data()}));render()},()=>{});
  const timer=setTimeout(()=>{if(!loadedT)$('#sync').textContent='can’t reach your data yet'},10000);
