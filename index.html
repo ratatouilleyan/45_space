@@ -171,9 +171,11 @@ input[type=search]::-webkit-search-cancel-button{filter:grayscale(1)}
 #toast.show{opacity:1}
 #iconView{position:fixed;inset:0;z-index:100;cursor:pointer}
 #iconView .sq{position:relative;width:100vw;height:100vw;max-height:100vh;max-width:100vh;overflow:hidden}
-#iconView .n{position:absolute;left:11%;top:23%;font:39cqw/1 var(--tw);letter-spacing:-.01em}
-#iconView .st{position:absolute;left:12%;top:18%;font:8.6cqw var(--tw);opacity:.35}
-#iconView .s{position:absolute;left:29%;top:62%;font:12cqw/1.2 "Homemade Apple",cursive;transform:rotate(-6deg)}
+#iconView .ph{position:absolute;inset:0;background:url(bg.jpg) 30% 45%/auto 150% no-repeat}
+#iconView .sh{position:absolute;inset:0;background:linear-gradient(115deg,rgba(6,16,26,.62),rgba(6,16,26,.15) 70%),linear-gradient(180deg,transparent 50%,rgba(6,14,22,.45))}
+#iconView .n{position:absolute;left:10.16cqw;top:18.75cqw;font:italic 400 45.31cqw/1 "Playfair Display",Georgia,serif;letter-spacing:-.03em;color:#fff;text-shadow:0 .8cqw 5.9cqw rgba(0,10,20,.35);white-space:nowrap}
+#iconView .sl{display:inline-block;transform:translate(2.73cqw,3.13cqw)}
+#iconView .sp{display:inline-block;font-size:15.04cqw;letter-spacing:0;margin-left:3.91cqw;transform:translateY(6.25cqw)}
 #iconView .sq{container-type:inline-size}
 #iconView p{font:13px var(--mono);text-align:center;opacity:.5;margin:24px 16px}
 .rq{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:14px 16px;border:1px solid var(--ink);margin-bottom:18px}
@@ -329,7 +331,6 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.7}
 .rcpt input{background:rgba(255,255,255,.1);border:0;border-radius:8px;color:var(--ink)}
 .rcpt .btns button{border:0;border-radius:999px;background:rgba(255,255,255,.12);color:var(--ink)}.rcpt .btns .p{background:rgba(255,255,255,.92);color:#0b1620}
 /* icon view keeps its own type */
-#iconView .n,#iconView .st,#iconView .s{font-family:"Special Elite",monospace}#iconView .s{transform:none;font-size:15cqw}
 @media(max-width:860px){
  .side{flex-direction:row;padding:16px;border-radius:24px;gap:4px}.side .brand{margin:0 0 6px 6px}.side a.v{padding:8px 10px;font-size:10.5px}
  .stage{grid-template-columns:minmax(0,1fr);grid-template-areas:"hl" "slip" "side2";padding-top:2vh}
@@ -826,9 +827,9 @@ let iconMode=false;
 addEventListener('hashchange',()=>{if(!iconMode)go(location.hash.slice(1))});
 /* #icon or #icon-dark: shows the app icon full screen, so a Home Screen bookmark made now takes it as its picture.
    The address switches to #today underneath, so the bookmark opens Today. */
-function showIcon(dark){iconMode=true;const v=document.createElement('div');v.id='iconView';
- const bg=dark?'#141414':'#faf9f6',ink=dark?'#f4f3ef':'#141414';v.style.background=bg;v.style.color=ink;
- v.innerHTML='<div class="sq"><span class="st">*</span><span class="n">45/</span><span class="s">space</span></div><p>Add to Home Screen now. Tap anywhere to open 45/space.</p>';
+function showIcon(){iconMode=true;const v=document.createElement('div');v.id='iconView';
+ v.style.background='#0b1620';v.style.color='#f6f8f9';
+ v.innerHTML='<div class="sq"><div class="ph"></div><div class="sh"></div><div class="n">45<span class="sl">/</span><span class="sp">sp.</span></div></div><p>Add to Home Screen now. Tap anywhere to open 45/space.</p>';
  v.onclick=()=>{iconMode=false;v.remove();go('today')};document.body.append(v);
  setTimeout(()=>{try{location.replace('#today')}catch(e){}},400)}
 for(const b of $$('.dock [data-go]'))b.onclick=()=>{location.hash=b.dataset.go};
