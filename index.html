@@ -520,7 +520,7 @@ body.v-mini .layout{grid-template-columns:minmax(0,1fr);padding:14px 14px 0;max-
 <div class="sheet hidden" id="tSheet" role="dialog" aria-modal="true" aria-labelledby="tTitleH">
  <div class="in">
   <div class="row" style="justify-content:space-between"><h2 id="tTitleH">New task</h2><button class="btn ghost sm" data-close>Close</button></div>
-  <form id="tForm" class="grid">
+  <form id="tForm" class="grid" novalidate>
    <label class="full"><span>Title</span><input id="tTitle" required placeholder="e.g. Physics IA: final report"></label>
    <label><span>Subject</span><select id="tSubj"></select></label>
    <label><span>Kind</span><select id="tKind"></select></label>
@@ -1077,7 +1077,7 @@ $('#v-core').addEventListener('click',async e=>{const m=e.target.closest('[data-
 async function saveSpace(){if(spaceDoc)await spaceDoc.set({core:space.core||{},imported:!!space.imported,calId:space.calId||'',timer:space.timer||null}).catch(()=>{})}
 
 /* ---------- task sheet ---------- */
-function setSeg(id,on){const g=$(`.seg[data-for="${id}"]`);g.classList.toggle('none',!on);for(const b of g.children)b.setAttribute('aria-pressed',String((b.dataset.v==='date')===on));if(!on)$('#'+id).value=''}
+function setSeg(id,on){const g=$(`.seg[data-for="${id}"]`);g.classList.toggle('none',!on);for(const b of g.children)b.setAttribute('aria-pressed',String((b.dataset.v==='date')===on));const i=$('#'+id);if(!on)i.value='';i.disabled=!on}
 for(const g of $$('.seg'))g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=g.dataset.for,on=b.dataset.v==='date';setSeg(id,on);
  if(on){const i=$('#'+id);i.focus();try{i.showPicker?.()}catch(err){}}});
 let editingT=null,lastFocus=null;
@@ -1116,10 +1116,13 @@ Reply with JSON only: {"steps":[{"title":"...","do":"YYYY-MM-DD"}]}`,{modelTier:
   if(!st.length)throw 0;$('#steps').insertAdjacentHTML('beforeend',st.map(stepRow).join(''));
  }catch(e){toast(e?.code==='not_granted'?'Splitting isn’t available here':'Couldn’t split it this time. Add steps yourself or try again.')}
  b.disabled=false;b.textContent='✳ Split into steps'};
-$('#tForm').addEventListener('submit',async e=>{e.preventDefault();if(!tcol){toast('Open 45/space on claude.ai, signed in, to save');return}
- const title=$('#tTitle').value.trim();if(!title)return;
- let doDate=$('.seg[data-for="tDo"]').classList.contains('none')?'':$('#tDo').value,due=$('.seg[data-for="tDue"]').classList.contains('none')?'':$('#tDue').value;const effort=$('#tEffort').value;
- const st=$$('#steps .st').map(r=>({id:r.dataset.sid,title:r.children[0].value.trim(),doDate:r.children[1].value})).filter(s=>s.title);
+$('#tForm').addEventListener('submit',e=>{e.preventDefault();submitTask().catch(err=>{console.error(err);$('#tSave').disabled=false;toast('Couldn’t save: '+(err?.message||err?.code||err))})});
+async function submitTask(){if(!tcol){toast('Open 45/space on claude.ai, signed in, to save');return}
+ const title=$('#tTitle').value.trim();if(!title){toast('Give the task a title first');$('#tTitle').focus();return}
+ const isNone=id=>!!$(`.seg[data-for="${id}"]`)?.classList.contains('none');
+ const okD=v=>/^\d{4}-\d\d-\d\d$/.test(v)?v:'';
+ let doDate=isNone('tDo')?'':okD($('#tDo').value),due=isNone('tDue')?'':okD($('#tDue').value);const effort=$('#tEffort').value;
+ const st=$$('#steps .st').map(r=>({id:r.dataset.sid,title:r.children[0].value.trim(),doDate:okD(r.children[1].value)})).filter(s=>s.title);
  const data={title,subject:$('#tSubj').value,kind:$('#tKind').value,due,doDate,effort,priority:$('#tPri').value,notes:$('#tNotes').value.trim()};
  const btn=$('#tSave');btn.disabled=true;
  try{
@@ -1130,8 +1133,8 @@ $('#tForm').addEventListener('submit',async e=>{e.preventDefault();if(!tcol){toa
    for(const s of st){const sid=await saveTask(s.id||null,{title:s.title,doDate:s.doDate,parentId:id,subject:data.subject,kind:data.kind});
     const prev=old.find(o=>o.id===s.id);if(!prev||prev.title!==s.title||prev.doDate!==s.doDate)syncLater(sid)}}
   toast(editingT?'Saved':'Added');closeSheets();
- }catch(err){toast('Couldn’t save. Check your connection and try again.')}
- btn.disabled=false});
+ }catch(err){console.error(err);toast('Couldn’t save: '+(err?.message||err?.code||'check your connection and try again'))}
+ btn.disabled=false}
 async function removeTask(t,quiet){
  if(mcp){const cid=space.calId;for(const ev of [t.dueEvt,t.doEvt])if(ev&&cid)call(GCAL,'delete_event',{calendarId:cid,eventId:ev,notificationLevel:'NONE'}).catch(()=>{})}
  await tcol.doc(t.id).delete();if(!quiet&&t.notionUrl)toast('Deleted here and from your calendar. The Notion copy is kept.')}
