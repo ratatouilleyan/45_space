@@ -829,7 +829,7 @@ addEventListener('hashchange',()=>{if(!iconMode)go(location.hash.slice(1))});
    The address switches to #today underneath, so the bookmark opens Today. */
 function showIcon(){iconMode=true;const v=document.createElement('div');v.id='iconView';
  v.style.background='#0b1620';v.style.color='#f6f8f9';
- v.innerHTML='<div class="sq"><div class="ph"></div><div class="sh"></div><div class="n">45<span class="sl">/</span><span class="sp">sp.</span></div></div><p>Add to Home Screen now. Tap anywhere to open 45/space.</p>';
+ v.innerHTML='<div class="sq"><div class="ph"></div><div class="sh"></div><div class="n">45<span class="sl">/</span></div></div><p>Add to Home Screen now. Tap anywhere to open 45/space.</p>';
  v.onclick=()=>{iconMode=false;v.remove();go('today')};document.body.append(v);
  setTimeout(()=>{try{location.replace('#today')}catch(e){}},400)}
 for(const b of $$('.dock [data-go]'))b.onclick=()=>{location.hash=b.dataset.go};
