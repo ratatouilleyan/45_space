@@ -918,7 +918,9 @@ $('#rUrl').addEventListener('change',()=>{const u=$('#rUrl').value.trim();if(!is
  if(!$('#rTitle').value)$('#rTitle').value=g.title;if(!$('#rSrc').value)$('#rSrc').value=g.source;if(!editingR)$('#rType').value=g.type;if(!$('#rPub').value&&g.published)$('#rPub').value=g.published;rWarn()});
 $('#rAddBtn').onclick=()=>openRes(null);
 $('#rForm').onsubmit=async e=>{e.preventDefault();const d=rForm(),was=editingR;if(!d.title)return;await saveRes(was,d);closeSheets();toast(was?'Saved · updating Notion':'Added · sending to Notion')};
-$('#rDel').onclick=async()=>{const r=res.find(x=>x.id===editingR);if(!r||!confirm(`Delete “${r.title}” from 45/space?`))return;
+$('#rDel').onclick=async()=>{const r=res.find(x=>x.id===editingR),b=$('#rDel');if(!r)return;
+ if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete';setTimeout(()=>{b.dataset.sure='';b.textContent='Delete'},3000);return}
+ b.dataset.sure='';b.textContent='Delete';
  await rcol.doc(r.id).delete();closeSheets();toast(r.notionUrl?'Deleted here. It’s still in Notion; delete it there if you want.':'Deleted')};
 $('#rCite').onclick=async()=>{const c=citation(rForm());try{await navigator.clipboard.writeText(c);toast('Citation copied')}catch(err){toast(c)}};
 $('#rSug').onclick=async()=>{const u=$('#rUrl').value.trim(),t=$('#rTitle').value.trim();if(!sample){toast('Open 45/space on claude.ai to use this');return}if(!u&&!t){toast('Paste a link first');return}
