@@ -1022,9 +1022,11 @@ function renderDeadlines(){
  $('#dlFilter').innerHTML=['',...GROUPS].map(g=>`<button class="fchip" data-s="${g}" aria-pressed="${dlSubj===g}">${g?esc(g.toLowerCase()):'all'}</button>`).join('');
  const t=today(),list=tasks.filter(x=>!x.parentId&&!x.done&&(!dlSubj||subjOf(x)===dlSubj));
  const gs=[['Overdue',x=>x.due&&x.due<t],['This week',x=>x.due&&x.due>=t&&diff(x.due,t)<7],['This month',x=>x.due&&diff(x.due,t)>=7&&diff(x.due,t)<31],['Later',x=>x.due&&diff(x.due,t)>=31]];
- const h=gs.map(([n,f])=>{const g=list.filter(f).sort((a,b)=>(a.due||'').localeCompare(b.due||''));return g.length?`<div class="grp"><span class="lbl">${n}</span>${g.map(x=>taskRow(x,{dots:true})).join('')}</div>`:''}).join('');
+ let h=gs.map(([n,f])=>{const g=list.filter(f).sort((a,b)=>(a.due||'').localeCompare(b.due||''));return g.length?`<div class="grp"><span class="lbl">${n}</span>${g.map(x=>taskRow(x,{dots:true})).join('')}</div>`:''}).join('');
+ const nd=list.filter(x=>!x.due).sort((a,b)=>(a.doDate||'9').localeCompare(b.doDate||'9')||(b.created||0)-(a.created||0));
+ if(nd.length)h+=`<div class="grp" id="dlNone"><span class="lbl">No deadline · ${nd.length}</span>${nd.map(x=>taskRow(x,{dots:true,showDo:true})).join('')}</div>`;
  const done=tasks.filter(x=>!x.parentId&&x.done&&(!dlSubj||subjOf(x)===dlSubj)).length;
- $('#dlList').innerHTML=(h||'<div class="empty">Nothing due. Add a deadline with the + in the dock.</div>')+(done?`<p class="m mut" style="font-size:13px;margin-top:20px">${done} finished</p>`:'')}
+ $('#dlList').innerHTML=(h||'<div class="empty">No open tasks. Add one with the + in the dock.</div>')+(done?`<p class="m mut" style="font-size:13px;margin-top:20px">${done} finished</p>`:'')}
 $('#dlFilter').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){dlSubj=b.dataset.s;renderDeadlines()}});
 
 /* ---------- subjects (towers) ---------- */
