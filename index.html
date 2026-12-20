@@ -1378,7 +1378,7 @@ $('#bGo').onclick=async()=>{if(!bulk||bulkBusy)return;if(!col||!mcp){toast('Open
 
 /* ---------- local mode: runs outside claude.ai, data in this browser ---------- */
 const LKEY='45space-local-v1';
-const SUPA_URL='',SUPA_KEY='';// Supabase project URL + anon/publishable key (public by design; rows are protected by RLS)
+const SUPA_URL='https://cavpmxohtfmlpwhzqdhg.supabase.co',SUPA_KEY='sb_publishable_pcb9pG7M7HEiMERss_XuWA_QtLaXYJS';// Supabase project URL + anon/publishable key (public by design; rows are protected by RLS)
 const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 let LDB=null;
