@@ -12,6 +12,9 @@ create table if not exists public.docs (
 );
 create index if not exists docs_uid_synced on public.docs (uid, synced_at);
 
+-- Signed-in users may use the table (rows are still limited to their own by the policy below).
+grant select, insert, update, delete on public.docs to authenticated;
+
 alter table public.docs enable row level security;
 drop policy if exists "own rows" on public.docs;
 create policy "own rows" on public.docs
