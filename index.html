@@ -257,7 +257,7 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.7}
 .side a.v[aria-current=page]{text-decoration:none;font-weight:500;background:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.12)}
 #sync{font:300 11.5px Inter;margin:12px 12px 0}
 #bkOpen{font:300 11.5px Inter;margin:6px 12px 0;color:var(--mut);background:none;border:0;padding:0;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:3px}#bkOpen:hover{color:var(--ink)}
-#bkSheet .in{max-width:560px}#bkSheet h3{font:italic 400 22px/1 var(--tw);margin:24px 0 6px}#bkText{min-height:110px;font:12px/1.4 ui-monospace,Menlo,monospace;margin-top:10px}#bkFile{padding:8px}
+#bkSheet .in{max-width:560px}#bkSheet h3{font:italic 400 22px/1 var(--tw);margin:24px 0 6px}#bkText{min-height:110px;font:12px/1.4 ui-monospace,Menlo,monospace;margin-top:10px}#bkFile{padding:8px}#syncBox .grid{display:grid;gap:8px;grid-template-columns:1fr}
 .lmode{color:#ffe7a8}
 /* today stage */
 .stage{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(260px,.9fr);grid-template-areas:"hl hl" "slip side2";gap:22px 26px;padding-top:4vh}
@@ -404,7 +404,7 @@ body.v-mini .layout{grid-template-columns:minmax(0,1fr);padding:14px 14px 0;max-
   <a class="v" href="#hours" data-v="hours">Hours</a>
   <a class="v" href="#library" data-v="library">Library</a>
   <div id="sync">connecting…</div>
-  <button type="button" id="bkOpen">Backup</button>
+  <button type="button" id="bkOpen">Sync &amp; backup</button>
  </nav>
 
  <main>
@@ -553,8 +553,17 @@ body.v-mini .layout{grid-template-columns:minmax(0,1fr);padding:14px 14px 0;max-
 <!-- BACKUP SHEET -->
 <div class="sheet hidden" id="bkSheet" role="dialog" aria-modal="true" aria-labelledby="bkH">
  <div class="in">
-  <div class="row" style="justify-content:space-between"><h2 id="bkH">Backup</h2><button class="btn ghost sm" data-close>Close</button></div>
+  <div class="row" style="justify-content:space-between"><h2 id="bkH">Sync &amp; backup</h2><button class="btn ghost sm" data-close>Close</button></div>
   <p class="note-s" id="bkMode" style="margin-top:10px"></p>
+  <div id="syncBox" class="hidden">
+   <h3>Sync across devices</h3>
+   <p class="note-s" id="syStatus"></p>
+   <div id="syCfg" class="grid" style="margin-top:10px"><input id="syUrl" inputmode="url" autocomplete="off" placeholder="Supabase project URL (https://….supabase.co)" aria-label="Supabase project URL"><input id="syKey" autocomplete="off" placeholder="Supabase anon / publishable key" aria-label="Supabase key"></div>
+   <div id="syIn" class="grid" style="margin-top:10px"><input id="syEmail" type="email" autocomplete="username" placeholder="Email" aria-label="Email"><input id="syPass" type="password" autocomplete="current-password" placeholder="Password (6+ characters)" aria-label="Password">
+    <div class="row"><button type="button" class="btn pri" id="sySign">Sign in</button><button type="button" class="btn ghost" id="syNew">Create account</button></div></div>
+   <div id="syOut" class="row hidden" style="margin-top:10px"><button type="button" class="btn" id="syNow">Sync now</button><button type="button" class="btn ghost" id="syBye">Sign out</button></div>
+   <p class="note-s" id="syMsg" style="margin-top:8px"></p>
+  </div>
   <h3>Save a copy</h3>
   <p class="note-s">Everything: tasks, steps, hours, resources, memos, library and Core.</p>
   <div class="row" style="margin-top:10px"><button type="button" class="btn pri" id="bkDown">Download backup</button><button type="button" class="btn ghost" id="bkCopy">Copy as text</button></div>
@@ -683,7 +692,7 @@ function connMsg(server,e){const c=e?.code;
  return`${server}: ${(e?.message||'unknown problem').slice(0,140)}`}
 async function call(server,tool,input){if(!mcp)throw{message:'connectors are only available on claude.ai'};const r=await mcp.callTool(server,tool,input,{cache:false});return r.payload??{}}
 const findStr=(o,re)=>{const m=JSON.stringify(o||{}).match(re);return m?m[0]:''};
-function setSync(){const n=pendingSync.size;$('#sync').classList.toggle('lmode',LOCAL);$('#sync').textContent=LOCAL?'local mode · saved on this device':!mcp?'sync off (open on claude.ai)':n?`syncing ${n}…`:'notion + calendar synced'}
+function setSync(){const n=pendingSync.size;$('#sync').classList.toggle('lmode',LOCAL);$('#sync').textContent=LOCAL?(!Cloud.on()?'local mode · saved on this device':Cloud.state==='syncing'?'syncing…':Cloud.state==='ok'?`synced ${hm(Cloud.lastOk)}`:Cloud.state==='auth'?'sign in again to sync':Cloud.state==='off'?'offline · saved on this device':'sync on'):!mcp?'sync off (open on claude.ai)':n?`syncing ${n}…`:'notion + calendar synced'}
 
 async function calId(){
  if(space.calId)return space.calId;
@@ -1369,21 +1378,70 @@ $('#bGo').onclick=async()=>{if(!bulk||bulkBusy)return;if(!col||!mcp){toast('Open
 
 /* ---------- local mode: runs outside claude.ai, data in this browser ---------- */
 const LKEY='45space-local-v1';
+const SUPA_URL='',SUPA_KEY='';// Supabase project URL + anon/publishable key (public by design; rows are protected by RLS)
+const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+let LDB=null;
 function localDB(){
- let store;try{store=JSON.parse(localStorage.getItem(LKEY)||'{}')}catch(e){store={}}
+ let store=ld(LKEY,{}),meta=ld(LKEY+'-meta',{}),out=ld(LKEY+'-out',{});
  const subs=new Set(),clone=v=>v==null?v:JSON.parse(JSON.stringify(v));let q=0;
  const fire=()=>{if(!q)q=setTimeout(()=>{q=0;for(const f of [...subs])f()},0)};
- const save=()=>{try{localStorage.setItem(LKEY,JSON.stringify(store))}catch(e){toast('Couldn’t save on this device. Download a backup now.')}fire()};
- addEventListener('storage',e=>{if(e.key===LKEY){try{store=JSON.parse(e.newValue||'{}')}catch(err){}fire()}});
+ const persist=()=>{const ok=sv(LKEY,store)&&sv(LKEY+'-meta',meta)&&sv(LKEY+'-out',out);if(!ok)toast('Couldn’t save on this device. Download a backup now.');fire()};
+ let lastT=0;const stamp=()=>{const t=Math.max(Date.now(),lastT+1);lastT=t;return t};
+ const touch=p=>{const t=stamp();meta[p]=t;out[p]=t;persist();Cloud.soon()};
+ addEventListener('storage',e=>{if(e.key===LKEY){store=ld(LKEY,{});meta=ld(LKEY+'-meta',{});out=ld(LKEY+'-out',{});fire()}});
  const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
  const snap=p=>({id:p.split('/').pop(),exists:p in store,data:()=>clone(store[p]),metadata:{fromCache:false}});
  const sub=f=>{subs.add(f);setTimeout(f,0);return()=>subs.delete(f)};
  const docRef=p=>({id:p.split('/').pop(),path:p,
-  async set(d){store[p]=clone(d);save()},async update(d){store[p]={...(store[p]||{}),...clone(d)};save()},async delete(){delete store[p];save()},
+  async set(d){store[p]=clone(d);touch(p)},async update(d){store[p]={...(store[p]||{}),...clone(d)};touch(p)},async delete(){delete store[p];touch(p)},
   async get(){return snap(p)},collection:n=>colRef(p+'/'+n),onSnapshot(cb){return sub(()=>cb(snap(p)))}});
  const colRef=p=>({path:p,doc:id=>docRef(p+'/'+(id||nid())),
   onSnapshot(cb){const pre=p+'/';return sub(()=>cb({docs:Object.keys(store).filter(k=>k.startsWith(pre)&&!k.slice(pre.length).includes('/')).map(snap),metadata:{fromCache:false}}))}});
+ LDB={
+  pending:()=>Object.keys(out).length,
+  outRows:()=>Object.entries(out).map(([p,t])=>({path:p,data:p in store?store[p]:null,deleted:!(p in store),updated:meta[p]||t,_t:t})),
+  pushed(rows){for(const r of rows)if(out[r.path]===r._t)delete out[r.path];persist()},
+  markAll(){for(const p of Object.keys(store))if(!(p in out)){const d=store[p]||{};meta[p]=meta[p]||d.updated||d.created||d.at||1;out[p]=meta[p]}persist()},
+  apply(rows){let n=0;for(const r of rows){if(r.path in out)continue;if((meta[r.path]||0)>=(r.updated||0))continue;
+   if(r.deleted){if(r.path in store){delete store[r.path];n++}}else{store[r.path]=r.data;n++}meta[r.path]=r.updated||0}if(n)persist();return n}};
  return{collection:colRef,doc:docRef}}
+
+/* ---------- cloud sync (Supabase), only outside claude.ai ---------- */
+const Cloud={
+ cfg(){const c=ld(LKEY+'-supa',null);return{url:(c?.url||SUPA_URL).replace(/\/+$/,''),key:c?.key||SUPA_KEY}},
+ sess:ld(LKEY+'-sess',null),busy:false,timer:0,state:'',lastOk:0,
+ on(){const c=this.cfg();return LOCAL&&!!(c.url&&c.key&&this.sess)},
+ async api(path,opt={},auth=true){const c=this.cfg();const h={'apikey':c.key,'Content-Type':'application/json',...(opt.headers||{})};
+  if(auth){await this.fresh();h.Authorization='Bearer '+this.sess.access_token}
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),20000);
+  try{const r=await fetch(c.url+path,{...opt,headers:h,signal:ctl.signal});const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null}catch(e){}
+   if(!r.ok){const e=new Error(j?.msg||j?.message||j?.error_description||j?.error||('HTTP '+r.status));e.status=r.status;throw e}return j}
+  finally{clearTimeout(to)}},
+ keep(s){if(!s?.access_token)throw new Error('No session returned');this.sess={access_token:s.access_token,refresh_token:s.refresh_token,expires_at:s.expires_at||Math.floor(Date.now()/1000)+(s.expires_in||3600),uid:s.user?.id||this.sess?.uid,email:s.user?.email||this.sess?.email};sv(LKEY+'-sess',this.sess)},
+ async fresh(){if(!this.sess)throw new Error('Not signed in');if(this.sess.expires_at-90>Date.now()/1000)return;
+  try{this.keep(await this.api('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:this.sess.refresh_token})},false))}
+  catch(e){if(e.status===400||e.status===401){this.signOut(true);throw new Error('Signed out. Sign in again to sync')}throw e}},
+ async signIn(email,password,create){
+  const j=await this.api(create?'/auth/v1/signup':'/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password})},false);
+  if(create&&!j?.access_token)return'confirm';this.keep(j);LDB?.markAll();this.state='';setSync();await this.sync();return'ok'},
+ signOut(quiet){this.sess=null;try{localStorage.removeItem(LKEY+'-sess');localStorage.removeItem(LKEY+'-cur')}catch(e){}this.state='';setSync();if(!quiet)toast('Signed out. Your data stays on this device.')},
+ soon(){if(!this.on())return;clearTimeout(this.timer);this.timer=setTimeout(()=>this.sync(),1200)},
+ async sync(){if(!this.on()||this.busy||!LDB)return;this.busy=true;this.state='syncing';setSync();
+  try{const uid=this.sess.uid;
+   for(let i=0;i<20;i++){const rows=LDB.outRows();if(!rows.length)break;const b=rows.slice(0,200);
+    await this.api('/rest/v1/docs?on_conflict=uid,path',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(b.map(({_t,...r})=>({...r,uid})))});LDB.pushed(b)}
+   let cur=ld(LKEY+'-cur',''),since=cur?new Date(Date.parse(cur.replace(/(\.\d{3})\d+/,'$1'))-30000).toISOString():'';
+   for(let i=0;i<100;i++){
+    const rows=await this.api(`/rest/v1/docs?select=path,data,deleted,updated,synced_at${since?'&synced_at=gt.'+encodeURIComponent(since):''}&order=synced_at.asc&limit=1000`)||[];
+    LDB.apply(rows);if(rows.length){const last=rows[rows.length-1].synced_at;if(!cur||last>cur)cur=last;since=last}
+    if(rows.length<1000)break}
+   if(cur)sv(LKEY+'-cur',cur);this.state='ok';this.lastOk=Date.now()}
+  catch(e){this.state=e.status===401||/sign in/i.test(e.message)?'auth':'off';this.err=e.message||String(e)}
+  finally{this.busy=false;setSync();if(LDB?.pending()&&this.state==='ok')this.soon()}}};
+addEventListener('focus',()=>Cloud.sync());addEventListener('online',()=>Cloud.sync());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)Cloud.sync()});
+setInterval(()=>{if(!document.hidden)Cloud.sync()},20000);
 
 /* ---------- backup ---------- */
 function backupData(){return{app:'45/space',v:1,exported:new Date().toISOString(),from:LOCAL?'local':'claude',
@@ -1400,8 +1458,8 @@ async function importBackup(b){
  if(b.settings?.rootId&&!settings.rootId){settings={rootId:b.settings.rootId,folders:{...(b.settings.folders||{})}};await saveSettings()}
  if(mcp&&changed.length)setTimeout(async()=>{for(const id of changed)await syncTask(id).catch(()=>{})},2500);
  return n}
-$('#bkOpen').onclick=()=>{lastFocus=document.activeElement;$('#bkMsg').textContent='';$('#bkText').value='';$('#bkFile').value='';
- $('#bkMode').textContent=LOCAL?'Local mode: your data lives in this browser on this device. Download a backup now and then, and before you clear browser data.':'On claude.ai your data syncs to your account. Download a backup to take it into local mode, e.g. when Claude isn’t available.';
+$('#bkOpen').onclick=()=>{lastFocus=document.activeElement;renderSyncBox();$('#syMsg').textContent='';$('#bkMsg').textContent='';$('#bkText').value='';$('#bkFile').value='';
+ $('#bkMode').textContent=LOCAL?(Cloud.on()?'Synced with your account, and kept on this device so it works offline.':'Local mode: your data lives in this browser on this device. Sign in below to sync, or download a backup now and then.'):'On claude.ai your data syncs to your account. Download a backup to take it into local mode, e.g. when Claude isn’t available.';
  $('#bkSheet').classList.remove('hidden')};
 let dls=null;
 $('#bkDown').onclick=async()=>{if(!tcol){toast('Nothing to back up yet');return}const fn=`45space-backup-${today()}.json`;
@@ -1418,6 +1476,26 @@ $('#bkGo').onclick=async()=>{if(!tcol){toast('Not ready yet. Try again in a mome
  catch(e){msg.textContent='Couldn’t import: '+(e instanceof SyntaxError?'that isn’t valid backup text':e.message||e)}
  b.disabled=false};
 
+function renderSyncBox(){const box=$('#syncBox');box.classList.toggle('hidden',!LOCAL);if(!LOCAL)return;
+ const c=Cloud.cfg(),signed=!!Cloud.sess;$('#syCfg').classList.toggle('hidden',!!SUPA_URL&&!!SUPA_KEY||signed);
+ if(!$('#syUrl').value)$('#syUrl').value=c.url;if(!$('#syKey').value)$('#syKey').value=c.key;
+ $('#syIn').classList.toggle('hidden',signed);$('#syOut').classList.toggle('hidden',!signed);
+ $('#syStatus').textContent=signed?`Signed in as ${Cloud.sess.email||'you'}. ${Cloud.state==='ok'?'Last synced '+hm(Cloud.lastOk)+'.':Cloud.state==='off'?'Can’t reach the server right now; changes wait on this device.':Cloud.state==='auth'?'Sign in again to keep syncing.':''} ${LDB?.pending()?LDB.pending()+' change(s) waiting to upload.':''}`:'Sign in on each device (Mac, phone) with the same account to see the same tasks everywhere.'}
+async function syGo(create){const msg=$('#syMsg');
+ if(!$('#syCfg').classList.contains('hidden')){const url=$('#syUrl').value.trim(),key=$('#syKey').value.trim();
+  if(!/^https:\/\/[a-z0-9.-]+$/i.test(url.replace(/\/+$/,''))||!key){msg.textContent='Fill in the project URL (https://….supabase.co) and the anon key.';return}
+  sv(LKEY+'-supa',{url,key})}
+ const email=$('#syEmail').value.trim(),pw=$('#syPass').value;if(!email||pw.length<6){msg.textContent='Enter your email and a password of 6+ characters.';return}
+ for(const b of [$('#sySign'),$('#syNew')])b.disabled=true;msg.textContent=create?'Creating account…':'Signing in…';
+ try{const r=await Cloud.signIn(email,pw,create);$('#syPass').value='';
+  msg.textContent=r==='confirm'?'Check your email and tap the link, then come back and press Sign in.':Cloud.state==='ok'?'Signed in. This device is in sync.':'Signed in. '+(Cloud.err||'')}
+ catch(e){msg.textContent='Couldn’t '+(create?'create the account':'sign in')+': '+(e.name==='AbortError'?'the server didn’t answer':e.message)}
+ for(const b of [$('#sySign'),$('#syNew')])b.disabled=false;renderSyncBox()}
+$('#sySign').onclick=()=>syGo(false);$('#syNew').onclick=()=>syGo(true);
+$('#syPass').addEventListener('keydown',e=>{if(e.key==='Enter')syGo(false)});
+$('#syNow').onclick=async()=>{$('#syMsg').textContent='Syncing…';await Cloud.sync();$('#syMsg').textContent=Cloud.state==='ok'?'Up to date.':'Couldn’t sync: '+(Cloud.err||'try again');renderSyncBox()};
+$('#syBye').onclick=()=>{Cloud.signOut();renderSyncBox()};
+
 /* ---------- boot ---------- */
 {const h=location.hash.slice(1);if(h==='icon'||h==='icon-dark'){go('today');showIcon(h==='icon-dark')}else go(h||'today')}
 (async()=>{
@@ -1425,7 +1503,7 @@ $('#bkGo').onclick=async()=>{if(!tcol){toast('Not ready yet. Try again in a mome
  if(window.claude?.use)claude.use('downloads').then(x=>{dls=x}).catch(()=>{});
  if(window.claude?.use)[d,u,m,s]=await Promise.all([claude.use('db'),claude.use('user'),claude.use('mcp'),claude.use('sample')]);
  else{LOCAL=true;try{localStorage.setItem(LKEY+'-t','1')}catch(e){$('#sync').textContent='this browser blocks saving. try Safari or Chrome';return}
-  d=localDB();u={id:async()=>'local'};m=null;s=null;setTimeout(()=>{if(!tasks.length&&!items.length)toast('Local mode. Bring in your data: Backup, bottom of the menu.')},1500)}
+  d=localDB();u={id:async()=>'local'};m=null;s=null;setTimeout(()=>Cloud.sync(),300);setTimeout(()=>{if(!tasks.length&&!items.length)toast('Local mode. Bring in your data: Backup, bottom of the menu.')},1500)}
  mcp=m;sample=s;setSync();if(mcp){mcp.listTools().then(r=>{fileArgs=!!r?.fileArgs}).catch(()=>{});loadCal()}
  uid=u?await u.id():null;if(!d||!uid){$('#sync').textContent='sign in to Claude to use';return}
  db=d;col=db.collection('data/users/'+uid);spaceDoc=db.doc('data/users/'+uid+'/space');tcol=spaceDoc.collection('tasks');scol=spaceDoc.collection('sessions');rcol=spaceDoc.collection('resources');mcol=spaceDoc.collection('memos');
