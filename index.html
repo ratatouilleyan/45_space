@@ -5,8 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>45/space</title>
 <meta name="claude:search" content="An IB study manager called 45/space in a cinematic frosted-glass style over a lake photograph. Today shows a big date over the photo, the day's to-do list, the next deadline and calendar events, and a small mini view fits a menu-bar window; Plan is a week board of do dates; Deadlines lists what is due; Subjects, Core and Library hold coursework and saved materials; Resources collects IA sources, Memos catches quick thoughts, and a stopwatch on each task feeds an Hours page of study time by subject. It syncs tasks with Notion and Google Calendar, like a student planner or bullet journal.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Special+Elite&family=Inter:wght@200;300;400;500&family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'Inter';font-style:normal;font-weight:200 500;font-display:swap;src:url(fonts/inter.woff2) format('woff2')}
+@font-face{font-family:'Open Sans';font-style:normal;font-weight:400 600;font-display:swap;src:url(fonts/open-sans.woff2) format('woff2')}
+@font-face{font-family:'Playfair Display';font-style:italic;font-weight:400 500;font-display:swap;src:url(fonts/playfair-display-italic.woff2) format('woff2')}
+@font-face{font-family:'Playfair Display';font-style:normal;font-weight:400 500;font-display:swap;src:url(fonts/playfair-display.woff2) format('woff2')}
+@font-face{font-family:'Special Elite';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/special-elite.woff2) format('woff2')}
+</style>
 <style>
 /* VOICE: quiet, personal, editorial; a calm planner that lowers stress.
    IDEA: a window onto a mountain lake; every surface is liquid glass floating in that air.
@@ -251,6 +256,9 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.7}
 .side a.v:hover{text-decoration:none;background:rgba(255,255,255,.08)}
 .side a.v[aria-current=page]{text-decoration:none;font-weight:500;background:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.12)}
 #sync{font:300 11.5px Inter;margin:12px 12px 0}
+#bkOpen{font:300 11.5px Inter;margin:6px 12px 0;color:var(--mut);background:none;border:0;padding:0;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:3px}#bkOpen:hover{color:var(--ink)}
+#bkSheet .in{max-width:560px}#bkSheet h3{font:italic 400 22px/1 var(--tw);margin:24px 0 6px}#bkText{min-height:110px;font:12px/1.4 ui-monospace,Menlo,monospace;margin-top:10px}#bkFile{padding:8px}
+.lmode{color:#ffe7a8}
 /* today stage */
 .stage{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(260px,.9fr);grid-template-areas:"hl hl" "slip side2";gap:22px 26px;padding-top:4vh}
 .hl{grid-area:hl;padding:0 0 18px 4px;text-shadow:0 2px 30px rgba(0,10,20,.35)}
@@ -396,6 +404,7 @@ body.v-mini .layout{grid-template-columns:minmax(0,1fr);padding:14px 14px 0;max-
   <a class="v" href="#hours" data-v="hours">Hours</a>
   <a class="v" href="#library" data-v="library">Library</a>
   <div id="sync">connecting…</div>
+  <button type="button" id="bkOpen">Backup</button>
  </nav>
 
  <main>
@@ -541,6 +550,22 @@ body.v-mini .layout{grid-template-columns:minmax(0,1fr);padding:14px 14px 0;max-
  </div>
 </div>
 
+<!-- BACKUP SHEET -->
+<div class="sheet hidden" id="bkSheet" role="dialog" aria-modal="true" aria-labelledby="bkH">
+ <div class="in">
+  <div class="row" style="justify-content:space-between"><h2 id="bkH">Backup</h2><button class="btn ghost sm" data-close>Close</button></div>
+  <p class="note-s" id="bkMode" style="margin-top:10px"></p>
+  <h3>Save a copy</h3>
+  <p class="note-s">Everything: tasks, steps, hours, resources, memos, library and Core.</p>
+  <div class="row" style="margin-top:10px"><button type="button" class="btn pri" id="bkDown">Download backup</button><button type="button" class="btn ghost" id="bkCopy">Copy as text</button></div>
+  <h3>Bring a copy in</h3>
+  <p class="note-s">Choose a backup file or paste its text. The newer copy of each item wins. Nothing is deleted.</p>
+  <input type="file" id="bkFile" accept=".json,application/json,text/plain" aria-label="Backup file" style="margin-top:10px">
+  <textarea id="bkText" placeholder="…or paste backup text here" aria-label="Backup text"></textarea>
+  <div class="row" style="margin-top:10px"><button type="button" class="btn" id="bkGo">Import</button><span class="note-s" id="bkMsg"></span></div>
+ </div>
+</div>
+
 <!-- RESOURCE SHEET -->
 <div class="sheet hidden" id="rSheet" role="dialog" aria-modal="true" aria-labelledby="rH">
  <div class="in">
@@ -641,7 +666,7 @@ const monday=s=>{const d=pd(s);const w=(d.getDay()+6)%7;d.setDate(d.getDate()-w)
 function rel(s){const n=diff(s,today());return n===0?'today':n===1?'tomorrow':n===-1?'yesterday':n<0?`${-n} days ago`:n<7?`in ${n} days`:fmt(s)}
 
 /* ---------- state ---------- */
-let db=null,uid=null,col=null,tcol=null,spaceDoc=null,mcp=null,sample=null,fileArgs=false;
+let LOCAL=false,db=null,uid=null,col=null,tcol=null,spaceDoc=null,mcp=null,sample=null,fileArgs=false;
 const rTried=new Set();
 let memos=[],mcol=null;const mTried=new Set();
 let items=[],tasks=[],sessions=[],res=[],rcol=null,rFil='',editingR=null,scol=null,space={core:{},imported:false,calId:'',timer:null},settings={folders:{}},loadedL=false,loadedT=false;
@@ -658,7 +683,7 @@ function connMsg(server,e){const c=e?.code;
  return`${server}: ${(e?.message||'unknown problem').slice(0,140)}`}
 async function call(server,tool,input){if(!mcp)throw{message:'connectors are only available on claude.ai'};const r=await mcp.callTool(server,tool,input,{cache:false});return r.payload??{}}
 const findStr=(o,re)=>{const m=JSON.stringify(o||{}).match(re);return m?m[0]:''};
-function setSync(){const n=pendingSync.size;$('#sync').textContent=!mcp?'sync off (open on claude.ai)':n?`syncing ${n}…`:'notion + calendar synced'}
+function setSync(){const n=pendingSync.size;$('#sync').classList.toggle('lmode',LOCAL);$('#sync').textContent=LOCAL?'local mode · saved on this device':!mcp?'sync off (open on claude.ai)':n?`syncing ${n}…`:'notion + calendar synced'}
 
 async function calId(){
  if(space.calId)return space.calId;
@@ -803,7 +828,7 @@ async function syncMemo(id){const m=memos.find(x=>x.id===id);if(!m||!mcp||m.sync
  finally{pendingSync.delete('m'+id);setSync()}
  await mcol.doc(id).update(patch).catch(()=>{});if(view==='memos')renderMemos()}
 async function addMemo(text){text=text.trim();if(!text)return false;if(!mcol){toast('Open 45/space on claude.ai to save memos');return false}
- const ref=mcol.doc();await ref.set({text,at:Date.now(),synced:false,syncErr:''});setTimeout(()=>syncMemo(ref.id),50);toast('Memo saved · sending to Notion');return true}
+ const ref=mcol.doc();await ref.set({text,at:Date.now(),synced:false,syncErr:''});setTimeout(()=>syncMemo(ref.id),50);toast(mcp?'Memo saved · sending to Notion':'Memo saved');return true}
 function renderMemos(){
  const list=[...memos].sort((a,b)=>(b.at||0)-(a.at||0));
  if(!list.length){$('#memoList').innerHTML=`<div class="empty">${mcol?'No memos yet.':'Open 45/space on claude.ai to keep memos.'}</div>`;return}
@@ -909,7 +934,7 @@ $('#rList').onclick=async e=>{const a=e.target.closest('[data-act]');if(!a)retur
 $('#rQuick').onsubmit=async e=>{e.preventDefault();const v=$('#rqIn').value.trim();if(!v)return;
  const data=isUrl(v)?{url:v,...guessFromUrl(v)}:{title:v};data.ia=$('#rqIA').value;
  if(data.url&&res.some(r=>r.url===data.url)){toast('Already saved');return}
- const id=await saveRes('',data);if(id){$('#rqIn').value='';toast(`Added to ${data.ia} · sending to Notion`)}};
+ const id=await saveRes('',data);if(id){$('#rqIn').value='';toast(`Added to ${data.ia}${mcp?' · sending to Notion':''}`)}};
 $('#rqIA').onchange=()=>{rFil=$('#rqIA').value;renderRes()};
 function openRes(r){editingR=r?.id||null;lastFocus=document.activeElement;
  $('#rH').textContent=r?'Edit resource':'New resource';
@@ -922,7 +947,7 @@ for(const k of ['#rPub','#rIA','#rType'])$(k).addEventListener('change',rWarn);
 $('#rUrl').addEventListener('change',()=>{const u=$('#rUrl').value.trim();if(!isUrl(u))return;const g=guessFromUrl(u);
  if(!$('#rTitle').value)$('#rTitle').value=g.title;if(!$('#rSrc').value)$('#rSrc').value=g.source;if(!editingR)$('#rType').value=g.type;if(!$('#rPub').value&&g.published)$('#rPub').value=g.published;rWarn()});
 $('#rAddBtn').onclick=()=>openRes(null);
-$('#rForm').onsubmit=async e=>{e.preventDefault();const d=rForm(),was=editingR;if(!d.title)return;await saveRes(was,d);closeSheets();toast(was?'Saved · updating Notion':'Added · sending to Notion')};
+$('#rForm').onsubmit=async e=>{e.preventDefault();const d=rForm(),was=editingR;if(!d.title)return;await saveRes(was,d);closeSheets();toast((was?'Saved':'Added')+(mcp?(was?' · updating Notion':' · sending to Notion'):''))};
 $('#rDel').onclick=async()=>{const r=res.find(x=>x.id===editingR),b=$('#rDel');if(!r)return;
  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete';setTimeout(()=>{b.dataset.sure='';b.textContent='Delete'},3000);return}
  b.dataset.sure='';b.textContent='Delete';
@@ -1342,11 +1367,65 @@ $('#bGo').onclick=async()=>{if(!bulk||bulkBusy)return;if(!col||!mcp){toast('Open
  $('#bProg').textContent=`Done: ${ok} uploaded${dup?` · ${dup} already saved`:''}${big?` · ${big} too big`:''}${bad?` · ${bad} failed`:''}`;
  go.textContent='Done';if(big)log(`${big} file${big===1?' is':'s are'} over 16 MB. Drag them into Drive › 45/space › subject (drive.google.com or the Google Drive app), then press “Scan Drive” in Library.`);bulkBusy=false;bulk=null;toast(`Uploaded ${ok} file${ok===1?'':'s'} to Drive › 45/space`)};
 
+/* ---------- local mode: runs outside claude.ai, data in this browser ---------- */
+const LKEY='45space-local-v1';
+function localDB(){
+ let store;try{store=JSON.parse(localStorage.getItem(LKEY)||'{}')}catch(e){store={}}
+ const subs=new Set(),clone=v=>v==null?v:JSON.parse(JSON.stringify(v));let q=0;
+ const fire=()=>{if(!q)q=setTimeout(()=>{q=0;for(const f of [...subs])f()},0)};
+ const save=()=>{try{localStorage.setItem(LKEY,JSON.stringify(store))}catch(e){toast('Couldn’t save on this device. Download a backup now.')}fire()};
+ addEventListener('storage',e=>{if(e.key===LKEY){try{store=JSON.parse(e.newValue||'{}')}catch(err){}fire()}});
+ const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+ const snap=p=>({id:p.split('/').pop(),exists:p in store,data:()=>clone(store[p]),metadata:{fromCache:false}});
+ const sub=f=>{subs.add(f);setTimeout(f,0);return()=>subs.delete(f)};
+ const docRef=p=>({id:p.split('/').pop(),path:p,
+  async set(d){store[p]=clone(d);save()},async update(d){store[p]={...(store[p]||{}),...clone(d)};save()},async delete(){delete store[p];save()},
+  async get(){return snap(p)},collection:n=>colRef(p+'/'+n),onSnapshot(cb){return sub(()=>cb(snap(p)))}});
+ const colRef=p=>({path:p,doc:id=>docRef(p+'/'+(id||nid())),
+  onSnapshot(cb){const pre=p+'/';return sub(()=>cb({docs:Object.keys(store).filter(k=>k.startsWith(pre)&&!k.slice(pre.length).includes('/')).map(snap),metadata:{fromCache:false}}))}});
+ return{collection:colRef,doc:docRef}}
+
+/* ---------- backup ---------- */
+function backupData(){return{app:'45/space',v:1,exported:new Date().toISOString(),from:LOCAL?'local':'claude',
+ settings,space:{core:space.core||{},imported:!!space.imported,calId:space.calId||''},tasks,sessions,resources:res,memos,library:items}}
+const bkJson=()=>JSON.stringify(backupData());
+async function importBackup(b){
+ if(!b||b.app!=='45/space')throw new Error('This isn’t a 45/space backup');
+ const ts=x=>x.updated||x.created||x.at||x.end||0;let n=0;const changed=[];
+ const put=async(c,cur,list)=>{for(const x of list||[]){if(!x||!x.id||typeof x.id!=='string'||x.id.includes('/'))continue;const {id,...d}=x;const o=cur.find(k=>k.id===id);
+  if(o&&ts(o)>=ts(d))continue;await c.doc(id).set(d);n++;if(c===tcol)changed.push(id)}};
+ await put(tcol,tasks,b.tasks);await put(scol,sessions,b.sessions);await put(rcol,res,b.resources);await put(mcol,memos,b.memos);
+ await put(col,items,(b.library||[]).filter(x=>x.id!=='_settings'&&x.id!=='space'));
+ if(b.space){space.core={...(space.core||{}),...(b.space.core||{})};space.imported=space.imported||!!b.space.imported;if(!space.calId&&b.space.calId)space.calId=b.space.calId;await saveSpace()}
+ if(b.settings?.rootId&&!settings.rootId){settings={rootId:b.settings.rootId,folders:{...(b.settings.folders||{})}};await saveSettings()}
+ if(mcp&&changed.length)setTimeout(async()=>{for(const id of changed)await syncTask(id).catch(()=>{})},2500);
+ return n}
+$('#bkOpen').onclick=()=>{lastFocus=document.activeElement;$('#bkMsg').textContent='';$('#bkText').value='';$('#bkFile').value='';
+ $('#bkMode').textContent=LOCAL?'Local mode: your data lives in this browser on this device. Download a backup now and then, and before you clear browser data.':'On claude.ai your data syncs to your account. Download a backup to take it into local mode, e.g. when Claude isn’t available.';
+ $('#bkSheet').classList.remove('hidden')};
+let dls=null;
+$('#bkDown').onclick=async()=>{if(!tcol){toast('Nothing to back up yet');return}const fn=`45space-backup-${today()}.json`;
+ if(!LOCAL){if(!dls){$('#bkMsg').textContent='Downloads aren’t available here. Use “Copy as text”.';return}
+  try{await dls.save({filename:fn,data:bkJson()});$('#bkMsg').textContent='Saved '+fn}catch(e){$('#bkMsg').textContent='Not saved'+(e?.message?': '+e.message:'')+'. You can use “Copy as text”.'}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bkJson()],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();
+ setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);$('#bkMsg').textContent='If no file appeared, use “Copy as text”.'};
+$('#bkCopy').onclick=async()=>{if(!tcol){toast('Nothing to back up yet');return}const j=bkJson(),t=$('#bkText');
+ try{await navigator.clipboard.writeText(j);toast(`Copied (${tasks.length} tasks). Paste it into a note or a .json file.`)}
+ catch(e){t.value=j;t.focus();t.select();toast('Selected. Press ⌘C to copy.')}};
+$('#bkGo').onclick=async()=>{if(!tcol){toast('Not ready yet. Try again in a moment.');return}const b=$('#bkGo'),msg=$('#bkMsg');
+ try{const f=$('#bkFile').files[0];const raw=f?await f.text():$('#bkText').value.trim();if(!raw){msg.textContent='Choose a file or paste the text first.';return}
+  b.disabled=true;msg.textContent='Importing…';const n=await importBackup(JSON.parse(raw));msg.textContent=n?`Brought in ${n} item${n===1?'':'s'}.`:'Already up to date.';toast(n?`Imported ${n} item${n===1?'':'s'}`:'Already up to date')}
+ catch(e){msg.textContent='Couldn’t import: '+(e instanceof SyntaxError?'that isn’t valid backup text':e.message||e)}
+ b.disabled=false};
+
 /* ---------- boot ---------- */
 {const h=location.hash.slice(1);if(h==='icon'||h==='icon-dark'){go('today');showIcon(h==='icon-dark')}else go(h||'today')}
 (async()=>{
- if(!window.claude?.use){$('#sync').textContent='open on claude.ai to use';return}
- const [d,u,m,s]=await Promise.all([claude.use('db'),claude.use('user'),claude.use('mcp'),claude.use('sample')]);
+ let d,u,m,s;
+ if(window.claude?.use)claude.use('downloads').then(x=>{dls=x}).catch(()=>{});
+ if(window.claude?.use)[d,u,m,s]=await Promise.all([claude.use('db'),claude.use('user'),claude.use('mcp'),claude.use('sample')]);
+ else{LOCAL=true;try{localStorage.setItem(LKEY+'-t','1')}catch(e){$('#sync').textContent='this browser blocks saving. try Safari or Chrome';return}
+  d=localDB();u={id:async()=>'local'};m=null;s=null;setTimeout(()=>{if(!tasks.length&&!items.length)toast('Local mode. Bring in your data: Backup, bottom of the menu.')},1500)}
  mcp=m;sample=s;setSync();if(mcp){mcp.listTools().then(r=>{fileArgs=!!r?.fileArgs}).catch(()=>{});loadCal()}
  uid=u?await u.id():null;if(!d||!uid){$('#sync').textContent='sign in to Claude to use';return}
  db=d;col=db.collection('data/users/'+uid);spaceDoc=db.doc('data/users/'+uid+'/space');tcol=spaceDoc.collection('tasks');scol=spaceDoc.collection('sessions');rcol=spaceDoc.collection('resources');mcol=spaceDoc.collection('memos');
@@ -1358,7 +1437,7 @@ $('#bGo').onclick=async()=>{if(!bulk||bulkBusy)return;if(!col||!mcp){toast('Open
   items=all.filter(x=>x.id!=='_settings'&&x.id!=='space').sort((p,q)=>(q.created||0)-(p.created||0));if(!snap.metadata.fromCache||items.length)loadedL=true;showDrive();render()},()=>{});
  tcol.onSnapshot(snap=>{tasks=snap.docs.map(x=>({id:x.id,...x.data()}));if(!snap.metadata.fromCache){loadedT=true;clearTimeout(timer)}else if(tasks.length)loadedT=true;render()},()=>{clearTimeout(timer);$('#sync').textContent='lost connection. reload to retry'});
  spaceDoc.onSnapshot(snap=>{if(snap.exists){const v=snap.data();space={core:{...(v.core||{})},imported:!!v.imported,calId:v.calId||'',timer:v.timer||null}}showTimer();render();
-  $('#importBanner').classList.toggle('hidden',!!space.imported||!snap.exists&&snap.metadata.fromCache);if(view==='core')renderCore()},()=>{});
+  $('#importBanner').classList.toggle('hidden',LOCAL||!!space.imported||!snap.exists&&snap.metadata.fromCache);if(view==='core')renderCore()},()=>{});
 })();
 }
 </script>
